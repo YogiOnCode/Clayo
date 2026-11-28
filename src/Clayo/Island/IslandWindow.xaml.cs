@@ -63,6 +63,7 @@ public partial class IslandWindow : Window
     // Esc would stop the agent's turn.
     private bool _voiceKey, _voiceEsc, _listenAsked, _listenEnded;
     private VoiceState _voiceShown;
+    private readonly DispatcherTimer _bars = new(DispatcherPriority.Render) { Interval = TimeSpan.FromMilliseconds(33) };
 
     /// <summary>What is on screen, so a new note while showing is noticed as a change.</summary>
     private IslandNote? _shown;
@@ -120,6 +121,7 @@ public partial class IslandWindow : Window
         _main.ReserveCrossed += m => _trigger.Notify(new IslandNote(m.Label, $"{m.Label} at {m.Percent}%", NoteKind.Reserve));
         _main.SettingsApplied += ApplyShots;
         _main.Voice.Changed += OnVoice;
+        _bars.Tick += BarsFrame;
         _main.VoiceTip += text => _trigger.Notify(new IslandNote(nameof(VoiceInput), text, NoteKind.Tip));
         // Its own note with the pane to go to, so the pane's "needs you" is not replaced.
         _main.VoiceTyped += (pane, text) =>
@@ -148,6 +150,7 @@ public partial class IslandWindow : Window
         _poll.Stop();
         _poseTimer.Stop();
         _restTimer.Stop();
+        RunBars(false);
         ReleasePickKeys();
         ListenForEsc(false);
         ApplyShots(_main.Settings with { ScreenshotHotkey = false, ScreenshotOffer = false, Voice = false });
@@ -364,14 +367,15 @@ public partial class IslandWindow : Window
         DropBody.Visibility = drop ? Visibility.Visible : Visibility.Collapsed;
         PickBody.Visibility = pick ? Visibility.Visible : Visibility.Collapsed;
         Pill.Cursor = drop || pick || writing ? Cursors.Arrow : Cursors.Hand;
-        MicMark.Visibility = listen && !writing ? Visibility.Visible : Visibility.Collapsed;
+        Bars.Visibility = listen ? Visibility.Visible : Visibility.Collapsed;
+        RunBars(listen);
         if (listen)
         {
             var name = _main.RecentSessions(int.MaxValue).FirstOrDefault(c => ReferenceEquals(c.Pane, _main.Voice.Target))?.Name ?? "session";
             HeadName.Text = writing ? "writing" : "listening";
             HeadRest.Text = $" \u2192 {name}";
             Sub.Text = writing ? "turning what you said into text"
-                : _voiceKey ? "Ctrl+Alt+V or click to stop \u00B7 Esc to cancel"
+                : _voiceKey ? "Ctrl+Alt+V to stop \u00B7 Esc to cancel"
                 : "click to stop \u00B7 Esc to cancel";
             Sub.Visibility = Visibility.Visible;
         }
@@ -418,10 +422,11 @@ public partial class IslandWindow : Window
         _poseTimer.Stop();
         Mascot.Still = false;
         _restTimer.Stop();
-        _restTimer.Start();
+        // An open microphone is at most two minutes, and the mascot moving is how you see it hears you.
+        if (!listen || writing) _restTimer.Start();
         switch (note?.Kind)
         {
-            case null when listen: Pose(writing ? MascotMove.Idle : MascotMove.Talk); break;
+            case null when listen: Pose(writing ? MascotMove.Idle : MascotMove.Listen); break;
             case null when drop || pick: Pose(MascotMove.Peek); break;
             // The login hello waves until it leaves, a couple of seconds later.
             case null when greeting: Pose(MascotMove.Wave); break;
@@ -508,8 +513,35 @@ public partial class IslandWindow : Window
         _poseTimer.Start();
     }
 
+    /// <summary>
+    /// The bars and the mascot follow the microphone while the island listens: 30 times a
+    /// second, and only then, as every frame of a layered window is drawn in software.
+    /// </summary>
+    private void RunBars(bool on)
+    {
+        if (on == _bars.IsEnabled) return;
+        if (on) _bars.Start();
+        else
+        {
+            _bars.Stop();
+            Bars.Clear();
+        }
+    }
+
+    private void BarsFrame(object? sender, EventArgs e)
+    {
+        Span<float> heard = stackalloc float[VoiceBars.Bands];
+        _main.Voice.Spectrum(heard);
+        Bars.Show(heard, writing: _main.Voice.State != VoiceState.Listening);
+
+        float loud = 0;
+        foreach (float band in heard) loud = Math.Max(loud, band);
+        Mascot.Hear(loud);
+    }
+
     private void SlideOut()
     {
+        RunBars(false);
         _shown = null;
         _poseTimer.Stop();
         _restTimer.Stop();

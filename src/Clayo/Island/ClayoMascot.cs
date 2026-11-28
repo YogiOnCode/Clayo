@@ -6,7 +6,7 @@ using System.Windows.Shapes;
 
 namespace CcxShell.UI;
 
-public enum MascotMove { Idle, Talk, Walk, Wave, Peek, Alert, Jump }
+public enum MascotMove { Idle, Talk, Walk, Wave, Peek, Alert, Jump, Listen }
 
 /// <summary>
 /// The Voxel 3D mascot, drawn natively so the island needs no WebView2. A port of
@@ -120,6 +120,20 @@ public sealed class ClayoMascot : Viewbox
         }
     }
 
+    /// <summary>
+    /// While listening: how loud the voice is right now (0..1). The figure dips with each
+    /// syllable and its mouth follows your words, so it is seen to hear you. Not in the HTML
+    /// reference, which has no microphone.
+    /// </summary>
+    public void Hear(double level)
+    {
+        if (!Has(MascotMove.Listen) || _still) return;
+        level = Math.Clamp(level, 0, 1);
+        _wholeScale.ScaleX = 1 + 0.05 * level;
+        _wholeScale.ScaleY = 1 - 0.07 * level;
+        _mouth.ScaleY = 1 + 4 * level;
+    }
+
     private bool Has(MascotMove m) => Array.IndexOf(_moves, m) >= 0;
 
     private void Apply()
@@ -141,6 +155,8 @@ public sealed class ClayoMascot : Viewbox
         Run(_armRTurn, RotateTransform.AngleProperty, null);
         Run(_mouth, ScaleTransform.ScaleYProperty, null);
         Run(_pupils, TranslateTransform.XProperty, null);
+        // What Hear left behind, under any animation.
+        _wholeScale.ScaleX = _wholeScale.ScaleY = _mouth.ScaleY = 1;
 
         if (!animate)
         {
@@ -179,6 +195,16 @@ public sealed class ClayoMascot : Viewbox
             // CSS bob: 0.25 s, alternate.
             Run(_wholeMove, TranslateTransform.YProperty, Loop(.5, (0, 0), (.5, -1.2), (1, 0)));
             Run(_wholeTurn, RotateTransform.AngleProperty, Loop(.5, (0, 0), (.5, 1.2), (1, 0)));
+        }
+        else if (Has(MascotMove.Listen))
+        {
+            // A hand to its ear, leaning that way and swaying a little. The dip and the mouth
+            // are Hear's, from the voice.
+            Run(_wholeTurn, RotateTransform.AngleProperty, Loop(2.8, (0, 3), (.5, 5), (1, 3)));
+            Run(_armRTurn, RotateTransform.AngleProperty, new DoubleAnimation(-64, TimeSpan.FromMilliseconds(320))
+            {
+                EasingFunction = new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = .4 },
+            });
         }
         else
         {

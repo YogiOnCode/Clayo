@@ -43,6 +43,19 @@ public sealed class VoiceInput : IDisposable
     /// <summary>Esc: stop listening and type nothing.</summary>
     public void Cancel() => Act(_flow.Cancel());
 
+    /// <summary>What the microphone hears right now, per band (0..1, lowest tone first). Nothing unless listening.</summary>
+    public void Spectrum(Span<float> bands)
+    {
+        if (_flow.State != VoiceState.Listening)
+        {
+            bands.Clear();
+            return;
+        }
+        Span<float> recent = stackalloc float[VoiceSpectrum.Window];
+        _recorder.Latest(recent);
+        VoiceSpectrum.Bands(recent, bands);
+    }
+
     /// <summary>Lets the model out of memory: its files are about to be removed.</summary>
     public void Unload() => _transcriber.Unload();
 
