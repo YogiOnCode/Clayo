@@ -58,7 +58,7 @@ public partial class IslandWindow : Window
     private uint _clipSeq;
     private IReadOnlyList<PickChoice> _choices = [];
 
-    // Dictation (src/Clayo/Voice). Ctrl+Alt+M is registered while its setting is on, and Esc
+    // Dictation (src/Clayo/Voice). Ctrl+Alt+V is registered while its setting is on, and Esc
     // only while the microphone is open: registered, it reaches no other app, and a pane's own
     // Esc would stop the agent's turn.
     private bool _voiceKey, _voiceEsc, _listenAsked, _listenEnded;
@@ -371,7 +371,7 @@ public partial class IslandWindow : Window
             HeadName.Text = writing ? "writing" : "listening";
             HeadRest.Text = $" \u2192 {name}";
             Sub.Text = writing ? "turning what you said into text"
-                : _voiceKey ? "Ctrl+Alt+M or click to stop \u00B7 Esc to cancel"
+                : _voiceKey ? "Ctrl+Alt+V or click to stop \u00B7 Esc to cancel"
                 : "click to stop \u00B7 Esc to cancel";
             Sub.Visibility = Visibility.Visible;
         }
@@ -601,8 +601,8 @@ public partial class IslandWindow : Window
         bool voice = s.Voice && s.VoiceHotkey;
         if (voice && !_voiceKey)
         {
-            _voiceKey = RegisterHotKey(hwnd, VoiceKey, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 0x4D);   // M
-            if (!_voiceKey) _trigger.Notify(new IslandNote(nameof(VoiceKey), "Ctrl+Alt+M is taken by another app", NoteKind.Tip));
+            _voiceKey = RegisterHotKey(hwnd, VoiceKey, MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 0x56);   // V
+            if (!_voiceKey) _trigger.Notify(new IslandNote(nameof(VoiceKey), "Ctrl+Alt+V is taken by another app", NoteKind.Tip));
         }
         else if (!voice && _voiceKey)
         {
@@ -683,7 +683,7 @@ public partial class IslandWindow : Window
 
     /// <summary>
     /// Dictation started, went on to transcribing, or ended (VoiceInput.Changed). The island
-    /// shows it from wherever it was started: the pane's mic button or Ctrl+Alt+M.
+    /// shows it from wherever it was started: the pane's mic button or Ctrl+Alt+V.
     /// </summary>
     private void OnVoice()
     {
