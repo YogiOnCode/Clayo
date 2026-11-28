@@ -315,7 +315,9 @@ public partial class MainWindow : Window
         Voice = new VoiceInput(VoiceModel.DefaultDir, a => Dispatcher.BeginInvoke(a));
         VoiceSetup = new VoiceSetup(VoiceModel.DefaultDir, a => Dispatcher.BeginInvoke(a));
         Voice.Changed += ShowMic;
+        Voice.PartialChanged += ShowMic;
         Voice.Heard += (target, text) => SendText((TerminalPane)target, text);
+        Voice.Phrase += (target, text) => SendText((TerminalPane)target, text, more: true);
         Voice.Problem += text => VoiceSay(text);
         VoiceSetup.Changed += ShowMic;
         _micNoteHide.Tick += (_, _) =>
@@ -1700,14 +1702,16 @@ public partial class MainWindow : Window
     /// Types what was said into that session's prompt, unsent. Clayo stays where it is: said
     /// from another app, the island tells you where the text went.
     /// </summary>
-    private void SendText(TerminalPane pane, string text)
+    private void SendText(TerminalPane pane, string text, bool more = false)
     {
         if (!PaneHost.Children.Contains(pane) || pane.Status == PaneStatus.Exited)
         {
-            VoiceSay("That session has closed");
+            if (!more) VoiceSay("That session has closed");
             return;
         }
         pane.TypeText(text + " ");
+        // A phrase of a take that goes on: typed, and nothing said about it until the take ends.
+        if (more) return;
         if (!IsActive) VoiceTyped?.Invoke(pane, text);
         else if (!ReferenceEquals(pane, _active))
             VoiceSay($"Typed into {_rows.Values.FirstOrDefault(r => ReferenceEquals(r.Pane, pane))?.Name ?? "another session"}", island: false);
@@ -1738,7 +1742,8 @@ public partial class MainWindow : Window
             : "Dictate: press, speak, press again. The text lands in the prompt, unsent."
               + (_settings.VoiceHotkey && !VoiceKeyTaken ? "\nFrom any app: Ctrl+Alt+V." : "");
 
-        string note = mine && Voice.State == VoiceState.Listening ? "Listening… Esc cancels"
+        string note = mine && Voice.Partial.Length > 0 ? VoiceFlow.Tail(Voice.Partial, 48)
+            : mine && Voice.State == VoiceState.Listening ? "Listening… Esc cancels"
             : mine ? "Writing…"
             : _micSaid ?? "";
         MicNote.Text = note;

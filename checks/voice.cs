@@ -61,6 +61,28 @@ Check("a short text previews whole", VoiceFlow.Preview("Fix the login test."), "
 Check("a long one is cut at a word", VoiceFlow.Preview("please rename the settings page and move the voice switch to the top", 30), "please rename the settings…");
 Check("one long word is cut where it must be", VoiceFlow.Preview(new string('a', 60), 10), new string('a', 10) + "…");
 
+Check("heard so far: short text is shown whole", VoiceFlow.Tail("add a retry"), "add a retry");
+Check("  a long one shows its last whole words", VoiceFlow.Tail("add a retry to the download and write a check for it", 20), "…write a check for it");
+Check("  one long word is cut, not dropped", VoiceFlow.Tail("x supercalifragilisticexpialidocious", 10), "…alidocious");
+Check("  nothing heard is nothing shown", VoiceFlow.Tail(""), "");
+
+// ---- a phrase is typed at the pause after it
+static float[] Said(params (double seconds, double loud)[] parts)
+{
+    var s = new List<float>();
+    foreach (var (seconds, loud) in parts)
+        for (int i = 0, n = (int)(seconds * 16000); i < n; i++) s.Add((float)(loud * Math.Sin(i * .3)));
+    return [.. s];
+}
+Check("phrase: still speaking, not over", VoiceFlow.PhraseEnd(Said((2, .3)), 16000), -1);
+Check("  a breath between words is not a pause", VoiceFlow.PhraseEnd(Said((1, .3), (.3, 0), (1, .3), (.3, 0)), 16000), -1);
+Check("  a pause after it ends it, a little into the pause", VoiceFlow.PhraseEnd(Said((2, .3), (.8, 0)), 16000), (int)(2.2 * 16000));
+Check("  the quiet before you start is not a pause after", VoiceFlow.PhraseEnd(Said((3, 0)), 16000), -1);
+Check("  nor is a click in the quiet a phrase", VoiceFlow.PhraseEnd(Said((1, 0), (.1, .3), (1, 0)), 16000), -1);
+Check("  a room's hum counts as quiet", VoiceFlow.PhraseEnd(Said((2, .3), (.8, .005)), 16000), (int)(2.2 * 16000));
+Check("  silence first, then a phrase and a pause", VoiceFlow.PhraseEnd(Said((1, 0), (1, .3), (.7, 0)), 16000), (int)(2.2 * 16000));
+Check("  nothing recorded yet", VoiceFlow.PhraseEnd([], 16000), -1);
+
 // ---- the bars
 static float[] Tone(double hz, double loud, int n = VoiceSpectrum.Window)
 {
