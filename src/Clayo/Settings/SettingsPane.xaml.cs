@@ -198,7 +198,7 @@ public partial class SettingsPane : UserControl
 
     /// <summary>
     /// The Voice page as things stand: the switches, the model's download, and whether
-    /// Ctrl+Alt+M could be had. MainWindow calls it again after a change, as for ShowShots.
+    /// Ctrl+Alt+V could be had. MainWindow calls it again after a change, as for ShowShots.
     /// </summary>
     public void ShowVoice(bool keyTaken)
     {
@@ -210,7 +210,7 @@ public partial class SettingsPane : UserControl
         VoiceKeyText.Text = !_settings.Voice
             ? "From any app, once Voice input is on."
             : _settings.VoiceHotkey && keyTaken
-                ? "Another app has Ctrl+Alt+M, so the shortcut is off. Close that app's shortcut, then switch this off and on."
+                ? "Another app has Ctrl+Alt+V, so the shortcut is off. Close that app's shortcut, then switch this off and on."
                 : "From any app: the island listens, and the text goes to the session you used last. Press again to stop, Esc to cancel.";
 
         if (_voice is not { } voice) return;

@@ -20,7 +20,7 @@ public enum VoiceStep
 }
 
 /// <summary>
-/// Dictation's turns: the mic button or Ctrl+Alt+M starts listening, the same again stops and
+/// Dictation's turns: the mic button or Ctrl+Alt+V starts listening, the same again stops and
 /// transcribes, Esc throws it away. Kept free of WPF, the microphone and the model so
 /// checks/voice.cs can drive it with a made-up clock; VoiceInput does what it says.
 /// </summary>

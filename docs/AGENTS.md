@@ -125,7 +125,7 @@ turned into text on your PC: nothing you say is sent anywhere or kept.
   from where it stopped.
 - **In a session.** Press the microphone in the pane's header, speak, press it again. The
   text lands in the prompt, not sent: read it, fix it, press Enter.
-- **From any app.** **Ctrl+Alt+M** starts listening for the session you used last, and the
+- **From any app.** **Ctrl+Alt+V** starts listening for the session you used last, and the
   island shows which one. Press it again, or click the island, to stop. Clayo stays in the
   background; the island shows what was typed, and a click on it opens the session.
 - **Esc** while listening cancels: nothing is typed. Listening stops by itself after two
