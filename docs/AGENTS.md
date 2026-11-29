@@ -128,8 +128,11 @@ turned into text on your PC: nothing you say is sent anywhere or kept.
 - **From any app.** **Ctrl+Alt+V** starts listening for the session you used last, and the
   island shows which one. Press it again, or click the island, to stop. Clayo stays in the
   background; the island shows what was typed, and a click on it opens the session.
-- **Esc** while listening cancels: nothing is typed. Listening stops by itself after two
-  minutes.
+- **While you speak.** The island's bars follow your voice, and it and the pane's header
+  show the words as you say them. Each phrase is typed into the prompt at the pause after
+  it, so when you stop only the last one is left to do.
+- **Esc** while listening cancels: nothing more is typed. Listening stops by itself after
+  two minutes.
 - **Languages.** The model (Parakeet TDT 0.6B v3) knows 25 European languages and picks
   the one you speak.
 - **Memory.** The model is loaded when you first speak (a few seconds) and uses about

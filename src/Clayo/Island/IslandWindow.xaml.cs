@@ -121,6 +121,7 @@ public partial class IslandWindow : Window
         _main.ReserveCrossed += m => _trigger.Notify(new IslandNote(m.Label, $"{m.Label} at {m.Percent}%", NoteKind.Reserve));
         _main.SettingsApplied += ApplyShots;
         _main.Voice.Changed += OnVoice;
+        _main.Voice.PartialChanged += ShowHeard;
         _bars.Tick += BarsFrame;
         _main.VoiceTip += text => _trigger.Notify(new IslandNote(nameof(VoiceInput), text, NoteKind.Tip));
         // Its own note with the pane to go to, so the pane's "needs you" is not replaced.
@@ -363,6 +364,7 @@ public partial class IslandWindow : Window
         Dot.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
         Dot.Fill = new SolidColorBrush(greeting ? IslandGlow.Warm : IslandGlow.Blue);
         Text.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
+        Sub.Foreground = SubQuiet;
         // Only a pill with nothing under it opens Clayo on a click.
         DropBody.Visibility = drop ? Visibility.Visible : Visibility.Collapsed;
         PickBody.Visibility = pick ? Visibility.Visible : Visibility.Collapsed;
@@ -378,6 +380,7 @@ public partial class IslandWindow : Window
                 : _voiceKey ? "Ctrl+Alt+V to stop \u00B7 Esc to cancel"
                 : "click to stop \u00B7 Esc to cancel";
             Sub.Visibility = Visibility.Visible;
+            ShowHeard();
         }
         else if (pick)
         {
@@ -511,6 +514,20 @@ public partial class IslandWindow : Window
         if (then is not { } next) return;
         _poseAfter = next;
         _poseTimer.Start();
+    }
+
+    private static readonly Brush SubQuiet = new SolidColorBrush(Color.FromRgb(0x8B, 0x91, 0x9A)),
+                                  SubHeard = new SolidColorBrush(IslandGlow.Warm);
+
+    /// <summary>
+    /// The words while you speak, in place of the keys: the last of what has been heard so far
+    /// (VoiceInput.Partial), in the warm light so it is seen to be yours and not a hint.
+    /// </summary>
+    private void ShowHeard()
+    {
+        if (_trigger.State != IslandState.Listen || _main.Voice.Partial is not { Length: > 0 } heard) return;
+        Sub.Text = VoiceFlow.Tail(heard);
+        Sub.Foreground = SubHeard;
     }
 
     /// <summary>
