@@ -111,4 +111,37 @@ public sealed class VoiceFlow
         int cut = text.LastIndexOf(' ', max);
         return text[..(cut > max / 2 ? cut : max)] + "…";
     }
+
+    /// <summary>
+    /// Where the phrase at the start of these samples ends, once you have paused after it;
+    /// -1 while you are still speaking it, or have said nothing yet. A phrase that is over is
+    /// typed while you carry on (VoiceInput), so nothing typed ever has to be corrected.
+    /// </summary>
+    public static int PhraseEnd(ReadOnlySpan<float> samples, int rate)
+    {
+        // In 20 ms steps: at least 0.3 s of voice, then 0.6 s without. The phrase keeps the
+        // first 0.2 s of that pause, as a word's last sound is quieter than its middle.
+        int step = rate / 50, loud = 0, quiet = 0, last = -1;
+        for (int at = 0; at + step <= samples.Length; at += step)
+        {
+            float peak = 0;
+            foreach (float s in samples.Slice(at, step)) peak = Math.Max(peak, Math.Abs(s));
+            if (peak >= SilentPeak)
+            {
+                loud++;
+                quiet = 0;
+                last = at + step;
+            }
+            else quiet++;
+        }
+        return loud >= 15 && quiet >= 30 ? last + 10 * step : -1;
+    }
+
+    /// <summary>The last words heard so far, for a line that fills while you speak: whole words up to max characters.</summary>
+    public static string Tail(string text, int max = 36)
+    {
+        if (text.Length <= max) return text;
+        int from = text.Length - max, cut = text.IndexOf(' ', from - 1);
+        return "…" + text[(cut >= 0 && cut < text.Length - max / 2 ? cut + 1 : from)..];
+    }
 }

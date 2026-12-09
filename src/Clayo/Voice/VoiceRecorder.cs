@@ -55,6 +55,26 @@ public sealed class VoiceRecorder : IDisposable
         _mic = mic;
     }
 
+    /// <summary>Samples heard in this take so far.</summary>
+    public int Count { get { lock (_lock) return _samples.Count; } }
+
+    /// <summary>
+    /// The phrase that starts at that sample: all of it once you have paused after it
+    /// (Whole), and until then only its newest part, at most this long. Looked for in place,
+    /// so a long phrase is not copied again on every look.
+    /// </summary>
+    public (float[] Samples, bool Whole) Phrase(int start, int newest)
+    {
+        lock (_lock)
+        {
+            var said = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_samples);
+            said = said[Math.Min(start, said.Length)..];
+            int end = VoiceFlow.PhraseEnd(said, Rate);
+            return end > 0 ? (said[..Math.Min(end, said.Length)].ToArray(), true)
+                           : (said[Math.Max(0, said.Length - newest)..].ToArray(), false);
+        }
+    }
+
     /// <summary>The newest samples, ending now; silence in front when there are not that many yet.</summary>
     public void Latest(Span<float> into)
     {
