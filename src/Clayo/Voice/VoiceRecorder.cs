@@ -55,6 +55,18 @@ public sealed class VoiceRecorder : IDisposable
         _mic = mic;
     }
 
+    /// <summary>The newest samples, ending now; silence in front when there are not that many yet.</summary>
+    public void Latest(Span<float> into)
+    {
+        lock (_lock)
+        {
+            var all = System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_samples);
+            int take = Math.Min(into.Length, all.Length);
+            into[..^take].Clear();
+            all[^take..].CopyTo(into[^take..]);
+        }
+    }
+
     /// <summary>Closes the microphone and hands over what it heard, with the loudest sample (0..1).</summary>
     public (float[] Samples, float Peak) Stop()
     {

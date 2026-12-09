@@ -61,6 +61,40 @@ Check("a short text previews whole", VoiceFlow.Preview("Fix the login test."), "
 Check("a long one is cut at a word", VoiceFlow.Preview("please rename the settings page and move the voice switch to the top", 30), "please rename the settings…");
 Check("one long word is cut where it must be", VoiceFlow.Preview(new string('a', 60), 10), new string('a', 10) + "…");
 
+// ---- the bars
+static float[] Tone(double hz, double loud, int n = VoiceSpectrum.Window)
+{
+    var s = new float[n];
+    for (int i = 0; i < n; i++) s[i] = (float)(loud * Math.Sin(2 * Math.PI * hz * i / VoiceRecorder.Rate));
+    return s;
+}
+static int Loudest(float[] bands) => Array.IndexOf(bands, bands.Max());
+
+var bands = new float[7];
+VoiceSpectrum.Bands(new float[VoiceSpectrum.Window], bands);
+Check("bars: silence shows nothing", bands.Max(), 0f);
+VoiceSpectrum.Bands(Tone(150, .3), bands);
+Check("bars: a low tone is the first band", Loudest(bands), 0);
+Check("  and fills it", bands[0], 1f);
+Check("  and leaves the highest empty", bands[6], 0f);
+VoiceSpectrum.Bands(Tone(4000, .3), bands);
+Check("bars: a high tone is the last band", Loudest(bands), 6);
+VoiceSpectrum.Bands(Tone(775, .3), bands);
+Check("bars: one in the middle is the middle band", Loudest(bands), 3);
+VoiceSpectrum.Bands(Tone(775, .0005), bands);
+Check("bars: a room's hum shows nothing", bands.Max(), 0f);
+VoiceSpectrum.Bands(Tone(775, .01), bands);
+Check("bars: a quiet voice shows a part bar", bands[3] is > .2f and < .8f, true);
+VoiceSpectrum.Bands(Tone(775, .3, 64), bands);
+Check("bars: the first few samples already count", bands.Max() > 0, true);
+VoiceSpectrum.Bands([], bands);
+Check("bars: none at all is nothing, not an error", bands.Max(), 0f);
+
+var recorder = new VoiceRecorder();
+var latest = new float[] { 9, 9, 9 };
+recorder.Latest(latest);
+Check("bars: a microphone that never opened reads as silence", latest.Max(), 0f);
+
 // ---- the model
 var dir = Directory.CreateTempSubdirectory("clayo-voice").FullName;
 try
