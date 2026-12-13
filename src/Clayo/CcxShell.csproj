@@ -22,7 +22,7 @@
     <!-- Voice input (src/Clayo/Voice): the microphone, and speech to text on this PC. The
          model itself is downloaded once from Settings › Voice, not shipped. -->
     <PackageReference Include="NAudio.WinMM" Version="3.3.0" />
-    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.1" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.4" />
   </ItemGroup>
 
   <ItemGroup>
