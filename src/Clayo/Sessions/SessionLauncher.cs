@@ -88,6 +88,27 @@ public static class SessionLauncher
             mode == LaunchMode.Resume ? sessionId : newId, agent.Kind);
     }
 
+    /// <summary>
+    /// A new session of this agent that starts by reading the note of a session of the other
+    /// one (docs/HANDOFF.md). --add-dir lets it read the note's folder without asking, and --
+    /// ends the options, since Claude's --add-dir takes every word after it as a folder.
+    /// </summary>
+    public static LaunchPlan Handoff(IAgent to, string workingDirectory, string noteFile, AgentKind from)
+    {
+        var plan = Plan(to, LaunchMode.New, workingDirectory);
+        return plan with
+        {
+            AgentCommand = $"{plan.AgentCommand} --add-dir {AgentHelper.Quote(Path.GetDirectoryName(noteFile)!)}"
+                           + $" -- {AgentHelper.Quote(HandoffPrompt(noteFile, from))}"
+        };
+    }
+
+    // One line and no double quotes: Windows PowerShell hands either to a program wrongly.
+    public static string HandoffPrompt(string noteFile, AgentKind from) =>
+        $"This continues a session started in {SetupScreen.Name(from)}. Read {noteFile}: it has the goal, "
+        + "the conversation so far, the files changed and where the work stopped. Then tell me in two or "
+        + "three lines where things stand, and wait for me before changing anything.";
+
     /// <summary>The first PATH folder holding exe. AgentDetector passes its own PATH.</summary>
     internal static string? FindOnPath(string exe, string? path = null)
     {
