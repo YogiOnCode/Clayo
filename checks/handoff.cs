@@ -58,6 +58,36 @@ try
     Check("no git repo: it says so", note.Contains("Not a git repository."), true);
 
     Check("a transcript that is gone: still a note", HandoffNote.Build(Path.Combine(dir, "none.jsonl"), AgentKind.Codex, "id", dir, null, at).Contains("## The goal"), true);
+
+    // The summary the session's own agent writes (H1b), and Clayo's note when it can't.
+    var q = AgentHelper.Quote(HandoffSummary.Prompt);
+    Check("claude: sums up a copy that is never saved",
+        HandoffSummary.Command(AgentKind.Claude, @"C:\bin\claude.exe", "abc", @"C:\t\s.md"),
+        $@"& 'C:\bin\claude.exe' -p --resume 'abc' --fork-session --no-session-persistence {q}");
+    Check("codex: the same, its answer to a file",
+        HandoffSummary.Command(AgentKind.Codex, @"C:\bin\codex.cmd", "abc", @"C:\t\s.md"),
+        $@"& 'C:\bin\codex.cmd' exec fork 'abc' --ephemeral --skip-git-repo-check -o 'C:\t\s.md' {q}");
+    Check("the prompt survives Windows PowerShell: one line, no double quotes",
+        HandoffSummary.Prompt.Contains('"') || HandoffSummary.Prompt.Contains('\n'), false);
+
+    var sum = Path.Combine(dir, "s.md");
+    var limit = TimeSpan.FromSeconds(30);
+    Check("what the agent prints is the summary", HandoffSummary.Run("'It added a retry.'", dir, sum, limit), "It added a retry.");
+    Check("what it writes to the file wins over what it prints",
+        HandoffSummary.Run($"'progress'; Set-Content -LiteralPath {AgentHelper.Quote(sum)} 'From the file.'", dir, sum, limit), "From the file.");
+    Check("  and the file is gone afterwards", File.Exists(sum), false);
+    Check("an agent that fails: no summary", HandoffSummary.Run("'half a summary'; exit 1", dir, sum, limit), null);
+    Check("an agent that says nothing: no summary", HandoffSummary.Run("''", dir, sum, limit), null);
+    var slow = System.Diagnostics.Stopwatch.StartNew();
+    Check("an agent that takes too long: no summary", HandoffSummary.Run("Start-Sleep 60; 'late'", dir, sum, TimeSpan.FromSeconds(2)), null);
+    Check("  and it is not waited for", slow.Elapsed < TimeSpan.FromSeconds(20), true);
+
+    var fallback = HandoffSummary.Note(AgentKind.Claude, Path.Combine(dir, "no-such-agent.exe"), "id-claude", Fixture("handoff-claude.jsonl"), dir, at, limit);
+    Check("no summary: the note is Clayo's own", fallback.Contains("## The goal") && fallback.Contains("- ran: npm test (failed)"), true);
+    Check("a summary: the note is where, the summary, git now",
+        HandoffNote.Around("It added a retry.\r\n", AgentKind.Codex, "id-codex", @"C:\proj", git, at),
+        "# Handoff: a session started in Codex\n\n- Folder: C:\\proj\n- Session: id-codex (Codex)\n- Written: 2026-12-20 14:05\n\n"
+        + "## The session, summed up by Codex\n\nIt added a retry.\n\n## Now\n\n```\n" + git + "\n```\n");
 }
 finally { Directory.Delete(dir, recursive: true); }
 
