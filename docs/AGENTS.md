@@ -24,6 +24,7 @@ Checked with Claude Code 2.1.288 and codex-cli 0.160.0 on Windows 11.
 | Island notices (needs you, done) | Yes | Yes |
 | Drop a file on the island | Yes | Yes |
 | Voice input | Yes | Yes |
+| Continue in the other agent | Yes | Yes |
 
 With both in use, each sidebar row is tagged **CC** or **CX**, and **New session** starts
 the one you picked in setup (or asks each time).
@@ -39,6 +40,32 @@ the one you picked in setup (or asks each time).
 - **A Codex branch needs the session it came from.** Codex doesn't copy the history into
   the branch, it points back at the original. Deleting the original's file by hand breaks
   its branches.
+
+## Continue a session in the other agent
+
+Start in Claude Code and carry on in Codex, or the other way round, without explaining it
+all again. It needs both agents ticked in **Settings › Agents**.
+
+- **Start it.** Right-click a session in the sidebar › **Continue in Codex** (or **Continue
+  in Claude Code**). Or, in an open session, **Branch from here**: with both agents in use it
+  asks which one. The session's own agent gives a branch, a real copy; the other one gives
+  this.
+- **What happens.** The session's own agent sums the session up, the way `/compact` does:
+  what you asked for, your messages, the files, the errors, what is left. The button reads
+  **Summing up…** meanwhile. Then the other agent opens in the same folder, reads the note,
+  tells you in two or three lines where things stand, and waits for you.
+- **The original is not touched.** The summary is made on a copy that is never saved, so the
+  session gets no extra turn. It stays open and you can carry on in it.
+- **When the agent can't sum up** (it is at its limit, fails, or takes over 90 seconds),
+  Clayo writes the note itself from the transcript, with no model: your first message, the
+  conversation, one line per step, the files changed, the last command that failed, and the
+  agent's last reply.
+- **It is a note, not the history.** The other agent knows what the note says. It can't
+  scroll back through the original conversation, and thinking is never carried over.
+- **In the sidebar** the new session sits under the one it came from, marked **↪ CC** or
+  **↪ CX** for where it came from, and takes its name until you rename it.
+- **Where the note is.** `%LOCALAPPDATA%\Clayo\handoffs`, as a markdown file you can read.
+  Nothing is sent anywhere by Clayo; notes older than 30 days are removed.
 
 ## Installing by hand
 

@@ -57,11 +57,14 @@ public sealed class SessionRow : INotifyPropertyChanged
 
     /// <summary>
     /// Your name wins, then the title Claude Code generated — the same text the
-    /// `claude --resume` picker shows — then the first prompt, then a placeholder.
+    /// `claude --resume` picker shows — then the first prompt, then a placeholder. A handoff's
+    /// first prompt is Clayo's own "This continues a session…", so it takes the name of the
+    /// session it continues instead.
     /// </summary>
     public string Name =>
         CustomName
         ?? Info?.AiTitle
+        ?? (IsHandoff ? BranchOf : null)
         ?? (Info?.Preview is { Length: > 0 } p && p != "(no prompt yet)" ? p : null)
         ?? FallbackTitle;
 
