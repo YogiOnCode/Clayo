@@ -60,6 +60,11 @@ all again. It needs both agents ticked in **Settings › Agents**.
   Clayo writes the note itself from the transcript, with no model: your first message, the
   conversation, one line per step, the files changed, the last command that failed, and the
   agent's last reply.
+- **Near a limit, Clayo offers it.** When a working session's agent passes 90% of its 5-hour
+  or 7-day limit, the island asks once per limit window whether to continue in the other
+  agent; a click says yes. With Clayo in front the offer is a button over **New session**
+  (right-click › **Not now**). Here Clayo writes the note itself, since an agent at its limit
+  can't. Switch it off in **Settings › Island › Offer another agent near a limit**.
 - **It is a note, not the history.** The other agent knows what the note says. It can't
   scroll back through the original conversation, and thinking is never carried over.
 - **In the sidebar** the new session sits under the one it came from, marked **↪ CC** or

@@ -319,6 +319,11 @@ public partial class MainWindow : Window
 
     private readonly ReserveWatch _reserve = new();
 
+    /// <summary>An agent's limit passed 90% while a session of it works: the pane, and "Claude Code 5h at 92%".</summary>
+    public event Action<TerminalPane, string>? HandoffOffered;
+    private readonly OfferWatch _offer = new();
+    private SessionRow? _offered;
+
     public MainWindow(string folder, bool startSession)
     {
         _claude = ClaudeAgent.ForThisUser(() => _settings.ClaudePath, () => AskRules.ClaudeAsk(_settings));
@@ -1218,7 +1223,8 @@ public partial class MainWindow : Window
     /// it can't), the note is saved, and a new session of the other agent starts in the same
     /// folder by reading it. The session itself is left as it is.
     /// </summary>
-    private async void HandOff(SessionRow row)
+    /// <param name="sumUp">False near a limit: the agent can't be asked, so the note is Clayo's own.</param>
+    private async void HandOff(SessionRow row, bool sumUp = true)
     {
         if (!CanHandOff(row)) return;
         var from = row.Agent;
@@ -1232,14 +1238,16 @@ public partial class MainWindow : Window
         // The summary takes the agent a while; the button says so, and one runs at a time.
         _handingOff = true;
         var label = ForkButton.Content;
-        ForkButton.Content = "Summing up…";
+        ForkButton.Content = sumUp ? "Summing up…" : "Writing the note…";
         ForkButton.IsEnabled = false;
         string file;
         try
         {
             var at = DateTime.Now;
             file = await Task.Run(() => HandoffSummary.Save(
-                HandoffSummary.Note(from, exe, parentId, transcript, folder, at), HandoffSummary.Dir, at));
+                sumUp ? HandoffSummary.Note(from, exe, parentId, transcript, folder, at)
+                      : HandoffNote.Build(transcript, from, parentId, folder, GitInfo.Describe(folder), at),
+                HandoffSummary.Dir, at));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -1955,6 +1963,49 @@ public partial class MainWindow : Window
     private void WarnReserve()
     {
         foreach (var m in _reserve.Crossed(_status.Limits, _settings, DateTimeOffset.Now)) ReserveCrossed?.Invoke(m);
+        OfferOther();
+    }
+
+    /// <summary>
+    /// Near a limit, offers once per window to continue the session that is working in the other
+    /// agent: on the island, and on a button over New session for when Clayo is in front, where
+    /// the island stays away. Right-click › Not now puts the button away.
+    /// </summary>
+    private void OfferOther()
+    {
+        if (_offered is { Pane: null }) OfferNotNow_Click(this, new RoutedEventArgs());
+
+        foreach (var (kind, limits) in new[] { (AgentKind.Claude, _status.Limits), (AgentKind.Codex, CodexLimits()) })
+        {
+            // Asked first, so a limit that is passed while nothing works keeps its one offer.
+            var row = _used.Select(p => _rows.Values.FirstOrDefault(r => ReferenceEquals(r.Pane, p)))
+                .FirstOrDefault(r => r is not null && r.Agent == kind && r.Status == PaneStatus.Working && CanHandOff(r));
+            if (row is null || _offer.Due(kind, limits, _settings, DateTimeOffset.Now) is not { } m) continue;
+
+            var other = SetupScreen.Name(Other(kind));
+            var limit = $"{SetupScreen.Name(kind)} {m.Label} at {m.Percent}%";
+            _offered = row;
+            OfferButton.Content = $"Continue in {other}";
+            OfferButton.ToolTip = $"{limit}. Starts a {other} session that picks up \u201C{row.Name}\u201D from a note Clayo writes. Right-click for Not now.";
+            OfferButton.Visibility = Visibility.Visible;
+            HandoffOffered?.Invoke(row.Pane!, limit);
+        }
+    }
+
+    private void Offer_Click(object sender, RoutedEventArgs e) => AcceptOffer();
+
+    private void OfferNotNow_Click(object sender, RoutedEventArgs e)
+    {
+        _offered = null;
+        OfferButton.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>Yes to the offer, from the button or the island. Clayo writes the note: an agent at its limit can't.</summary>
+    public void AcceptOffer()
+    {
+        var row = _offered;
+        OfferNotNow_Click(this, new RoutedEventArgs());
+        if (row is not null && CanHandOff(row)) HandOff(row, sumUp: false);
     }
 
     private static string Short(string id) => id.Length > 8 ? id[..8] : id;
