@@ -140,6 +140,27 @@ public static class StatusStrip
 }
 
 /// <summary>
+/// Whether an agent's limit has just passed 90%, so Clayo offers to continue in the other
+/// agent once per window, before the limit stops you (docs/HANDOFF.md, H4). Not when only one
+/// agent is in use, and not when the offer is switched off in Settings.
+/// </summary>
+public sealed class OfferWatch
+{
+    public const int At = 90;
+
+    private readonly HashSet<(AgentKind Agent, bool FiveHour, DateTimeOffset? ResetsAt)> _offered = [];
+
+    public Meter? Due(AgentKind agent, AccountLimits? limits, ClayoSettings settings, DateTimeOffset now)
+    {
+        if (!settings.OfferOtherAgent || !settings.UseClaude || !settings.UseCodex) return null;
+        foreach (var (fiveHour, limit) in new[] { (true, limits?.FiveHour), (false, limits?.SevenDay) })
+            if (limit is not null && StatusStrip.PastReserve(limit, At, now) && _offered.Add((agent, fiveHour, limit.ResetsAt)))
+                return StatusStrip.LimitMeter(fiveHour, limit, now, At);
+        return null;
+    }
+}
+
+/// <summary>
 /// Which limits have just gone past the reserve, so the island says so once per window rather
 /// than on every status refresh. A limit's window is told apart by its reset time.
 /// </summary>

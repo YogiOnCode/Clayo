@@ -129,6 +129,18 @@ Check("effort unknown shows no steps", StatusStrip.EffortStep("turbo"), -1);
         StatusStrip.For(status, git, near, at80 with { StatusFooter = false }, now)!.FiveHour?.Band, Band.Red);
     Check("a stale limit is not past the reserve", StatusStrip.Footer(near, at80, now.AddHours(2))[0].Band, Band.Orange);
 
+    // The offer to continue in the other agent (docs/HANDOFF.md, H4): at 90%, once per window.
+    var full = new AccountLimits(new Limit(92, now.AddHours(1)), new Limit(14, now.AddDays(4)), at);
+    var offer = new OfferWatch();
+    Check("under 90%: no offer", offer.Due(AgentKind.Claude, near, all, now), null);
+    Check("past 90%: offered, for that limit", offer.Due(AgentKind.Claude, full, all, now) is { Label: "5h", Percent: 92 }, true);
+    Check("  once per window", offer.Due(AgentKind.Claude, full, all, now), null);
+    Check("  the other agent's limit is its own", offer.Due(AgentKind.Codex, full, all, now)?.Label, "5h");
+    Check("  and again in the next window", offer.Due(AgentKind.Claude, full with { FiveHour = new Limit(95, now.AddHours(6)) }, all, now)?.Percent, 95);
+    Check("one agent in use: no offer", new OfferWatch().Due(AgentKind.Claude, full, all with { UseCodex = false }, now), null);
+    Check("switched off: no offer", new OfferWatch().Due(AgentKind.Claude, full, all with { OfferOtherAgent = false }, now), null);
+    Check("a limit past its reset: no offer", new OfferWatch().Due(AgentKind.Claude, full, all, now.AddHours(2)), null);
+
     var watch = new ReserveWatch();
     Check("crossing warns", string.Join(",", watch.Crossed(near, at80, now).Select(m => m.Label)), "5h");
     Check("once per window", watch.Crossed(near, at80, now).Count, 0);

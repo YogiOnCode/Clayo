@@ -137,6 +137,16 @@ var errorB = new IslandNote(paneB, "docs-pass", NoteKind.Error);
 // A reserve warning only reports, like a Done: it blocks nothing, and needs-you outranks it.
 Check("a reserve note is not urgent", new IslandNote("5h", "5h at 82%", NoteKind.Reserve).Urgent, false);
 
+// An offer to continue in the other agent is a question: it stays 15 s, a Done's 4 s is too short to answer.
+{
+    var t = new IslandTrigger();
+    Hold(t, desk, 0, 1000);
+    t.Notify(new IslandNote("offer", "Claude Code 5h at 92%", NoteKind.Offer) { GoTo = paneA });
+    Check("an offer shows", t.Update(desk with { NowMs = 1050 }), IslandState.Notify);
+    Check("  and is still there after a Done's time", Hold(t, desk, 1100, 1050 + IslandTrigger.DoneMs + 2000), IslandState.Notify);
+    Check("  and gone after its own", Hold(t, desk, 8000, 1050 + IslandTrigger.OfferMs + 2000), IslandState.Hidden);
+}
+
 {
     var t = new IslandTrigger();
     Hold(t, desk, 0, 1000);

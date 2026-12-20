@@ -118,6 +118,7 @@ public partial class IslandWindow : Window
         };
         _main.SessionWorking += (pane, working) => _trigger.SetWorking(pane, working);
         // Keyed by the limit, so a newer warning about it replaces the older one.
+        _main.HandoffOffered += (pane, limit) => _trigger.Notify(new IslandNote(nameof(OfferWatch), limit, NoteKind.Offer) { GoTo = pane });
         _main.ReserveCrossed += m => _trigger.Notify(new IslandNote(m.Label, $"{m.Label} at {m.Percent}%", NoteKind.Reserve));
         _main.SettingsApplied += ApplyShots;
         _main.Voice.Changed += OnVoice;
@@ -414,6 +415,7 @@ public partial class IslandWindow : Window
                 NoteKind.NeedsYou => " · needs you",
                 NoteKind.Error => " · api error",
                 NoteKind.Reserve => " · past your reserve",
+                NoteKind.Offer => $" · click to continue in {SetupScreen.Name((note.GoTo as TerminalPane)?.Agent == AgentKind.Codex ? AgentKind.Claude : AgentKind.Codex)}",
                 NoteKind.Tip => "",
                 _ => " · finished",
             };
@@ -437,7 +439,7 @@ public partial class IslandWindow : Window
             case null when compact: Pose(MascotMove.Walk); break;
             case null: Pose(MascotMove.Wave, then: MascotMove.Idle); break;
             case NoteKind.NeedsYou: Pose(MascotMove.Alert, then: MascotMove.Talk); break;
-            case NoteKind.Error or NoteKind.Reserve: Pose(MascotMove.Alert); break;
+            case NoteKind.Error or NoteKind.Reserve or NoteKind.Offer: Pose(MascotMove.Alert); break;
             case NoteKind.Done: Pose(MascotMove.Jump); break;
             case NoteKind.Tip: Pose(MascotMove.Wave, then: MascotMove.Idle); break;
         }
@@ -619,6 +621,8 @@ public partial class IslandWindow : Window
 
         // On the session that asked, not whichever pane was last in front.
         if ((note?.GoTo ?? note?.Source) is TerminalPane pane) _main.ShowSession(pane);
+        // A click on the offer is the yes.
+        if (note?.Kind == NoteKind.Offer) _main.AcceptOffer();
     }
 
     // ------------------------------------------------------------ screenshots
