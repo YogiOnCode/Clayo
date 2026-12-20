@@ -107,8 +107,9 @@
         </ListBox.Resources>
 
         <ListBox.ContextMenu>
-          <ContextMenu>
+          <ContextMenu Opened="SessionMenu_Opened">
             <MenuItem Header="Open" Click="Open_Click" />
+            <MenuItem x:Name="ContinueItem" Header="Continue in Codex" Click="Continue_Click" />
             <MenuItem Header="Rename" InputGestureText="F2" Click="Rename_Click" />
             <Separator />
             <MenuItem Header="Reset name" Click="ResetName_Click" />
@@ -219,7 +220,7 @@
                              FontSize="9.5" FontWeight="SemiBold" Opacity="0.85"
                              Margin="6,0,0,0" VerticalAlignment="Center" />
                   <TextBlock Grid.Column="0"
-                             Text="↳"
+                             Text="{Binding BranchMark}"
                              Visibility="{Binding BranchMarkVisibility}"
                              Foreground="{StaticResource TextFaint}"
                              FontSize="11" Margin="0,0,5,0"
