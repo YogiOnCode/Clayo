@@ -47,7 +47,8 @@ public sealed record ClayoSettings(
     bool PagesSlides = false,
     bool PagesShared = false,
     bool Voice = false,
-    bool VoiceHotkey = true)
+    bool VoiceHotkey = true,
+    bool OfferOtherAgent = true)
 {
     /// <summary>
     /// Ask before (docs/PERMISSIONS.md, docs/SECURITY.md): AskGroupsOn lists the groups you
@@ -148,7 +149,8 @@ public sealed record ClayoSettings(
             B("pagesSlides", d.PagesSlides),
             B("pagesShared", d.PagesShared),
             B("voice", d.Voice),
-            B("voiceHotkey", d.VoiceHotkey));
+            B("voiceHotkey", d.VoiceHotkey),
+            B("offerOtherAgent", d.OfferOtherAgent));
     }
 
     /// <summary>Written beside the file then swapped in, so a crash mid-write loses nothing. Best effort.</summary>
@@ -199,6 +201,7 @@ public sealed record ClayoSettings(
                 w.WriteBoolean("pagesShared", PagesShared);
                 w.WriteBoolean("voice", Voice);
                 w.WriteBoolean("voiceHotkey", VoiceHotkey);
+                w.WriteBoolean("offerOtherAgent", OfferOtherAgent);
                 w.WriteEndObject();
             }
             File.Move(tmp, path, overwrite: true);

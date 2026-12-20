@@ -12,9 +12,10 @@ public enum IslandState { Hidden, Compact, Peek, Notify, Drop, Pick, Listen }
 /// <summary>
 /// What a session wants you to know. NeedsYou and Error block the session, Done does not.
 /// Reserve is the account's: a limit went past the reserve set in Settings. Tip is Clayo's own
-/// short hint (the screenshot shortcut), gone after a Done's 4 s.
+/// short hint (the screenshot shortcut), gone after a Done's 4 s. Offer asks whether to continue
+/// a session in the other agent near a limit; a click says yes, so it stays 15 s.
 /// </summary>
-public enum NoteKind { NeedsYou, Error, Done, Reserve, Tip }
+public enum NoteKind { NeedsYou, Error, Done, Reserve, Tip, Offer }
 
 /// <summary>
 /// One notification. Source is whatever identifies the session to the caller (the pane), or
@@ -77,6 +78,9 @@ public sealed class IslandTrigger
     public const long DragDwellMs = 250;
     public const long DragLeaveMs = 1500;
     public const long DoneMs = 4000;
+
+    /// <summary>An offer is a question, so it gets longer than a report.</summary>
+    public const long OfferMs = 15_000;
 
     /// <summary>At most one self-peek in this long, so a busy afternoon does not keep popping it up.</summary>
     public const long SelfPeekEveryMs = 180_000;
@@ -460,7 +464,7 @@ public sealed class IslandTrigger
     /// leaves 400 ms after the cursor does.
     /// </summary>
     private bool Expired(in IslandInput i) =>
-        i.NowMs - _shownAt >= DoneMs
+        i.NowMs - _shownAt >= (Note?.Kind == NoteKind.Offer ? OfferMs : DoneMs)
         && !i.OverIsland
         && i.NowMs - (_awaySince ?? i.NowMs) >= LeaveMs;
 
