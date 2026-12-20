@@ -248,6 +248,19 @@ public sealed class HandoffNote
 
     // ------------------------------------------------------------------ writing
 
+    /// <summary>The note when the session's own agent wrote the summary (HandoffSummary): where, its summary, git now.</summary>
+    public static string Around(string summary, AgentKind agent, string sessionId, string folder, string? git, DateTime at) =>
+        Where(SetupScreen.Name(agent), sessionId, folder, at)
+        + $"## The session, summed up by {SetupScreen.Name(agent)}\n\n{summary.ReplaceLineEndings("\n").Trim()}\n\n"
+        + Now(git).TrimEnd() + "\n";
+
+    private static string Where(string agent, string sessionId, string folder, DateTime at) =>
+        $"# Handoff: a session started in {agent}\n\n"
+        + $"- Folder: {folder}\n- Session: {sessionId} ({agent})\n- Written: {at:yyyy-MM-dd HH:mm}\n\n";
+
+    private static string Now(string? git) =>
+        "## Now\n\n" + (git is { Length: > 0 } ? $"```\n{git.TrimEnd()}\n```" : "Not a git repository.") + "\n\n";
+
     private string Write(string agent, string sessionId, string folder, string? git, DateTime at)
     {
         // The goal and the last reply are kept in full in parts of their own, so they are
@@ -258,9 +271,7 @@ public sealed class HandoffNote
         string stopped = _entries.FindLast(e => e.Kind == Kind.Agent)?.Text ?? "";
         if (_entries.Count > 0 && _entries[^1].Kind == Kind.Agent) _entries.RemoveAt(_entries.Count - 1);
 
-        var head = new StringBuilder();
-        head.Append($"# Handoff: a session started in {agent}\n\n");
-        head.Append($"- Folder: {folder}\n- Session: {sessionId} ({agent})\n- Written: {at:yyyy-MM-dd HH:mm}\n\n");
+        var head = new StringBuilder(Where(agent, sessionId, folder, at));
         head.Append("## The goal\n\n").Append(goal.Length > 0 ? goal : "(no message of yours in this session)").Append("\n\n");
 
         var tail = new StringBuilder();
@@ -270,7 +281,7 @@ public sealed class HandoffNote
             tail.Append("## Files changed\n\n").Append(string.Join("\n", _files.Select(f => $"- {f}"))).Append("\n\n");
         if (_plan is { Count: > 0 })
             tail.Append("## The plan\n\n").Append(string.Join("\n", _plan)).Append("\n\n");
-        tail.Append("## Now\n\n").Append(git is { Length: > 0 } ? $"```\n{git.TrimEnd()}\n```" : "Not a git repository.").Append("\n\n");
+        tail.Append(Now(git));
         tail.Append("## Where it stopped\n\n").Append(stopped.Length > 0 ? stopped : $"({agent} had not replied yet)").Append('\n');
 
         var said = _entries.Select(e => e.Kind switch
