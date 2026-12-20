@@ -69,7 +69,7 @@ public sealed class SessionRow : INotifyPropertyChanged
 
     public string Tip =>
         $"{Name}\n{(Info?.ProjectDir ?? Folder)}\n{SessionId}"
-        + (BranchOf is { Length: > 0 } b ? $"\n\nBranched from: {b}" : "")
+        + (BranchOf is { Length: > 0 } b ? $"\n\n{(IsHandoff ? "Continued" : "Branched")} from: {b}" : "")
         + (Info?.LastPrompt is { Length: > 0 } lp ? $"\n\nLast: {lp}" : "");
 
     public string Project =>
@@ -127,6 +127,12 @@ public sealed class SessionRow : INotifyPropertyChanged
     public int Depth { get; set; }
 
     public bool IsBranch => ParentId is not null;
+
+    /// <summary>Handed over from a session of the other agent, not branched from one of its own.</summary>
+    public bool IsHandoff { get; set; }
+
+    /// <summary>↳ for a branch; ↪ and the agent it came from for a handoff.</summary>
+    public string BranchMark => IsHandoff ? $"↪ {(Agent == AgentKind.Codex ? "CC" : "CX")}" : "↳";
 
     public Thickness Indent => new(Depth * 15, 0, 0, 0);
 
@@ -251,6 +257,10 @@ public partial class MainWindow : Window
     private ISessionSource[] Sources => [_claude.Sessions, _codex.Sessions];
     private readonly SessionNames _names = new();
     private readonly SessionParents _parents = new();
+
+    /// <summary>A Codex pane started by a handoff, and the session it continues, until the pane has its id.</summary>
+    private readonly Dictionary<SessionRow, string> _handoffOf = [];
+    private bool _handingOff;
 
     // What each pane's status line was handed, and its folder's git state, for the header strip
     // and the footer's limits.
@@ -379,6 +389,7 @@ public partial class MainWindow : Window
             foreach (var source in Sources) source.StartWatching();
             _status.Start();
             Screenshots.Prune(Screenshots.Dir, DateTime.UtcNow - Screenshots.KeepFor);
+            HandoffSummary.Prune(HandoffSummary.Dir, DateTime.UtcNow - HandoffSummary.KeepFor);
 
             // A hidden window shows no branch, so it reads none.
             _gitPoll.Tick += (_, _) =>
@@ -768,6 +779,7 @@ public partial class MainWindow : Window
             wait.Row.SessionId = found.SessionId;
             wait.Row.Pane!.SessionId = found.SessionId;
             _rows[found.SessionId] = wait.Row;
+            if (_handoffOf.Remove(wait.Row, out var from)) _parents.Set(found.SessionId, from, handoff: true);
             if (ReferenceEquals(wait.Row.Pane, _active)) ForkButton.IsEnabled = true;
         }
     }
@@ -879,6 +891,7 @@ public partial class MainWindow : Window
         {
             // Codex says in the transcript; Claude's links are only the ones Clayo recorded.
             row.ParentId = row.Info?.ParentId ?? _parents.Get(row.SessionId);
+            row.IsHandoff = row.Info?.ParentId is null && _parents.IsHandoff(row.SessionId);
             row.BranchOf = row.ParentId is { } pid && _rows.TryGetValue(pid, out var parent)
                 ? parent.Name
                 : null;
@@ -1134,7 +1147,118 @@ public partial class MainWindow : Window
         _active.FocusTerminal();
     }
 
+    /// <summary>
+    /// With both agents in use, Branch from here asks which: the session's own is a real copy,
+    /// the other is a handoff (docs/HANDOFF.md, D8). With one agent it branches at once.
+    /// </summary>
     private void Fork_Click(object sender, RoutedEventArgs e)
+    {
+        if (_active?.SessionId is null) return;
+        if (!(_settings.UseClaude && _settings.UseCodex) || ActiveRow() is not { } row)
+        {
+            Fork();
+            return;
+        }
+
+        var other = Other(row.Agent);
+        var own = new MenuItem { Header = $"Branch in {SetupScreen.Name(row.Agent)}", ToolTip = "Copies this conversation into a new session. The original is untouched." };
+        own.Click += (_, _) => Fork();
+        var handoff = new MenuItem
+        {
+            Header = $"Branch in {SetupScreen.Name(other)}",
+            ToolTip = $"Starts a {SetupScreen.Name(other)} session that reads a summary of this one.",
+            IsEnabled = CanHandOff(row)
+        };
+        handoff.Click += (_, _) => HandOff(row);
+        new ContextMenu
+        {
+            PlacementTarget = ForkButton,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            Items = { own, handoff },
+            IsOpen = true
+        };
+    }
+
+    private SessionRow? ActiveRow() => _rows.Values.FirstOrDefault(r => ReferenceEquals(r.Pane, _active));
+
+    private static AgentKind Other(AgentKind kind) => kind == AgentKind.Codex ? AgentKind.Claude : AgentKind.Codex;
+
+    /// <summary>A handoff needs the transcript to sum up, and one at a time is enough.</summary>
+    private bool CanHandOff(SessionRow row) => !_handingOff && row.Info?.File is not null;
+
+    /// <summary>The sidebar menu's Continue item says which agent, and why not when it can't.</summary>
+    private void SessionMenu_Opened(object sender, RoutedEventArgs e)
+    {
+        if (Sessions.SelectedItem is not SessionRow row)
+        {
+            ContinueItem.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var other = Other(row.Agent);
+        bool inUse = other == AgentKind.Codex ? _settings.UseCodex : _settings.UseClaude;
+        ContinueItem.Visibility = Visibility.Visible;
+        ContinueItem.IsEnabled = inUse && CanHandOff(row);
+        ContinueItem.Header = $"Continue in {SetupScreen.Name(other)}" + (
+            !inUse ? $" (set up {SetupScreen.Name(other)} in Settings › Agents)"
+            : row.Status == PaneStatus.Working && row.IsOpen ? $" ({SetupScreen.Name(row.Agent)} is still working)"
+            : "");
+    }
+
+    private void Continue_Click(object sender, RoutedEventArgs e)
+    {
+        if (Sessions.SelectedItem is SessionRow row && CanHandOff(row)) HandOff(row);
+    }
+
+    /// <summary>
+    /// Continues the session in the other agent: its own agent sums it up (or Clayo does, when
+    /// it can't), the note is saved, and a new session of the other agent starts in the same
+    /// folder by reading it. The session itself is left as it is.
+    /// </summary>
+    private async void HandOff(SessionRow row)
+    {
+        if (!CanHandOff(row)) return;
+        var from = row.Agent;
+        var to = AgentFor(Other(from));
+        var parentId = row.SessionId;
+        var folder = row.Pane?.WorkingDirectory ?? row.Info!.ProjectDir;
+        var transcript = row.Info!.File!;
+        var exe = AgentDetector.ForThisMachine().Locate(from, from == AgentKind.Codex ? _settings.CodexPath : _settings.ClaudePath)
+                  ?? (from == AgentKind.Codex ? "codex" : "claude");
+
+        // The summary takes the agent a while; the button says so, and one runs at a time.
+        _handingOff = true;
+        var label = ForkButton.Content;
+        ForkButton.Content = "Summing up…";
+        ForkButton.IsEnabled = false;
+        string file;
+        try
+        {
+            var at = DateTime.Now;
+            file = await Task.Run(() => HandoffSummary.Save(
+                HandoffSummary.Note(from, exe, parentId, transcript, folder, at), HandoffSummary.Dir, at));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, $"Clayo could not write the handoff note.\n\n{e.Message}", "Clayo");
+            return;
+        }
+        finally
+        {
+            _handingOff = false;
+            ForkButton.Content = label;
+            ForkButton.IsEnabled = _active?.SessionId is not null;
+        }
+
+        var plan = SessionLauncher.Handoff(to, folder, file, from);
+        // Claude's id is ours, so the link is written now; Codex's when its transcript shows.
+        if (plan.ExpectedSessionId is { } childId) _parents.Set(childId, parentId, handoff: true);
+        var pane = StartPane(plan, $"from {Short(parentId)}");
+        if (plan.ExpectedSessionId is null && _rows.Values.FirstOrDefault(r => ReferenceEquals(r.Pane, pane)) is { } child)
+            _handoffOf[child] = parentId;
+    }
+
+    private void Fork()
     {
         var parentId = _active?.SessionId;
         if (parentId is null) return;
@@ -1180,6 +1304,7 @@ public partial class MainWindow : Window
 
             // A Codex pane closed before its first message never got a transcript, so there
             // is no session to list.
+            _handoffOf.Remove(row);
             if (_unbound.RemoveAll(w => ReferenceEquals(w.Row, row)) > 0) _rows.Remove(row.SessionId);
         }
 

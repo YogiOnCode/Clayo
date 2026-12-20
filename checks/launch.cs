@@ -58,6 +58,37 @@ Check("codex fork: command", plan.AgentCommand, $"{cx} fork 'abc'");
 Check("codex fork: no id yet", plan.ExpectedSessionId, null);
 Check("claude: says whose pane", SessionLauncher.Plan(claude, LaunchMode.New, @"C:\work").Agent, AgentKind.Claude);
 
+// A handoff: a new session of the other agent that starts by reading the note.
+const string note = @"C:\Users\O'Neil\AppData\Local\Clayo\handoffs\n.md";
+var said = AgentHelper.Quote(SessionLauncher.HandoffPrompt(note, AgentKind.Claude));
+plan = SessionLauncher.Handoff(codex, @"C:\work", note, AgentKind.Claude);
+Check("claude to codex: command", plan.AgentCommand, $@"{cx} --add-dir 'C:\Users\O''Neil\AppData\Local\Clayo\handoffs' -- {said}");
+Check("claude to codex: no id yet, in the same folder", (plan.ExpectedSessionId, plan.WorkingDirectory, plan.Agent), (null, @"C:\work", AgentKind.Codex));
+plan = SessionLauncher.Handoff(claude, @"C:\work", note, AgentKind.Codex);
+Check("codex to claude: command, the prompt after -- so --add-dir does not take it",
+    plan.AgentCommand, $@"{exe} --session-id '{plan.ExpectedSessionId}'{relay} --add-dir 'C:\Users\O''Neil\AppData\Local\Clayo\handoffs' -- {AgentHelper.Quote(SessionLauncher.HandoffPrompt(note, AgentKind.Codex))}");
+Check("the prompt says where it came from and names the note",
+    SessionLauncher.HandoffPrompt(note, AgentKind.Codex).StartsWith($"This continues a session started in Codex. Read {note}:"), true);
+Check("  and survives Windows PowerShell: one line, no double quotes", said.Contains('"') || said.Contains('\n'), false);
+
+// parents.json: which session each branch or handoff came from.
+var parentsDir = Directory.CreateTempSubdirectory("clayo-parents").FullName;
+try
+{
+    var parentsFile = Path.Combine(parentsDir, "parents.json");
+    File.WriteAllText(parentsFile, "{ \"child-1\": \"parent-1\" }");
+    var parents = new SessionParents(parentsFile);
+    Check("a file from before handoffs: its links are branches", (parents.Get("child-1"), parents.IsHandoff("child-1")), ("parent-1", false));
+    parents.Set("child-2", "parent-1", handoff: true);
+    parents.Set("child-3", "child-2");
+    parents = new SessionParents(parentsFile);
+    Check("a handoff is kept as one", (parents.Get("child-2"), parents.IsHandoff("child-2")), ("parent-1", true));
+    Check("a branch beside it stays a branch", (parents.Get("child-3"), parents.IsHandoff("child-3")), ("child-2", false));
+    Check("the old link is still there", parents.Get("child-1"), "parent-1");
+    Check("a session nobody linked: none", (parents.Get("child-9"), parents.IsHandoff("child-9")), ((string?)null, false));
+}
+finally { Directory.Delete(parentsDir, recursive: true); }
+
 bool threw;
 try { SessionLauncher.Plan(claude, LaunchMode.Fork, @"C:\work"); threw = false; }
 catch (ArgumentException) { threw = true; }

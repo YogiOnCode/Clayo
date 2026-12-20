@@ -29,6 +29,31 @@ public static class HandoffSummary
         + "This request is not part of the session, so leave it out. "
         + "Do not use any tools and do not change anything.";
 
+    /// <summary>Not in the project, so git has nothing to pick up. Notes are kept 30 days.</summary>
+    public static readonly string Dir = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clayo", "handoffs");
+
+    public static readonly TimeSpan KeepFor = TimeSpan.FromDays(30);
+
+    /// <summary>Writes the note into the folder and returns its path.</summary>
+    public static string Save(string note, string dir, DateTime at)
+    {
+        Directory.CreateDirectory(dir);
+        var file = Path.Combine(dir, $"{at:yyyy-MM-dd_HHmmss}_{Guid.NewGuid().ToString("N")[..6]}.md");
+        File.WriteAllText(file, note);
+        return file;
+    }
+
+    public static void Prune(string dir, DateTime before)
+    {
+        if (!Directory.Exists(dir)) return;
+        foreach (var file in Directory.EnumerateFiles(dir, "*.md"))
+        {
+            try { if (File.GetLastWriteTimeUtc(file) < before) File.Delete(file); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
     /// <summary>
     /// The note for a handoff: the agent's summary when it can write one, else Clayo's own.
     /// Takes up to the limit, so never on the UI thread.
