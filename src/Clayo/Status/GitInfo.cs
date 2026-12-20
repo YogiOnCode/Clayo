@@ -58,6 +58,16 @@ public sealed class GitInfo(TimeSpan interval)
         return new GitStatus(branch, added, deleted);
     }
 
+    /// <summary>The branch, `status --short` and `diff --stat` as text, for a handoff note. Null outside a repo.</summary>
+    public static string? Describe(string folder)
+    {
+        if (!IsRepo(folder)) return null;
+        if (Git(folder, "rev-parse", "--abbrev-ref", "HEAD")?.Trim() is not { Length: > 0 } branch) return null;
+        var status = Git(folder, "status", "--short")?.TrimEnd() ?? "";
+        var stat = Git(folder, "diff", "--stat", "--no-ext-diff", "--no-textconv")?.TrimEnd() ?? "";
+        return $"branch: {branch}\n" + (status.Length > 0 ? $"{status}\n{stat}".TrimEnd() : "nothing uncommitted");
+    }
+
     /// <summary>
     /// Looks for .git up the tree rather than asking git, so a folder outside any repo costs
     /// no process at all. .git is a file in a worktree or submodule, so either counts.
