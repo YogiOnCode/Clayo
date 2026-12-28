@@ -90,7 +90,7 @@ public static class SessionLauncher
 
     /// <summary>
     /// A new session of this agent that starts by reading the note of a session of the other
-    /// one (docs/HANDOFF.md). --add-dir lets it read the note's folder without asking, and --
+    /// one. --add-dir lets it read the note's folder without asking, and --
     /// ends the options, since Claude's --add-dir takes every word after it as a folder.
     /// </summary>
     public static LaunchPlan Handoff(IAgent to, string workingDirectory, string noteFile, AgentKind from)

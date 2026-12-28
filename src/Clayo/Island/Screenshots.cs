@@ -7,7 +7,7 @@ using System.Windows.Media.Imaging;
 namespace CcxShell.Core;
 
 /// <summary>
-/// A screenshot on its way to a session (docs/SCREENSHOT.md): the clipboard's image, written
+/// A screenshot on its way to a session: the clipboard's image, written
 /// as a PNG the agent can be handed by path. Kept a week, like the status files.
 /// </summary>
 public static class Screenshots

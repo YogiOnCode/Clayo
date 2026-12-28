@@ -19,7 +19,7 @@ public sealed record SetupView(
     bool CanOpen);
 
 /// <summary>
-/// The setup window's words and states (design/setup/setup-prototype.html), from what
+/// The setup window's words and states, from what
 /// AgentDetector found and the "Use" ticks. No WPF, so checks/setup.cs can drive it.
 /// </summary>
 public static partial class SetupScreen

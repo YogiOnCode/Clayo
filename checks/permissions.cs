@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using CcxShell.Core;
 
-// Ask before publishing (docs/PERMISSIONS.md, P2): the rules each setting gives each agent.
+// Ask before publishing: the rules each setting gives each agent.
 // Never the real ~/.claude or ~/.codex: throwaway folders, removed at the end.
 var dir = Path.Combine(Path.GetTempPath(), "clayo-check-permissions-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(dir);
@@ -25,7 +25,7 @@ var codex = on with { AlsoForCodex = true };
 
 try
 {
-    // Defaults (D4): every group off, so nothing asks, but every rule ticked for when you turn
+    // Defaults: every group off, so nothing asks, but every rule ticked for when you turn
     // one on; Codex off.
     Check("every group off by default", defaults.AskGroupsOn, "");
     Check("nothing asks by default", AskRules.ClaudeAsk(defaults).Count, 0);
@@ -48,7 +48,7 @@ try
     Check("and only its patterns", unticked.Count, ask.Count - 4);
     Check("push still asks", unticked.Contains("Bash(git push*)"), true);
 
-    // Groups (docs/SECURITY.md, S1): one so far, Publishing, holding every rule.
+    // Groups: one so far, Publishing, holding every rule.
     Check("one group", string.Join(",", AskRules.Groups.Select(g => g.Id)), "publishing");
     Check("All is every group's rules", AskRules.All.SequenceEqual(AskRules.Groups.SelectMany(g => g.Rules)), true);
     Check("group off keeps its ticks", (noTags with { AskGroupsOn = "" }).AskOff, "tags");
@@ -69,7 +69,7 @@ try
     Check("switch off: no permissions key", bare["permissions"] is null, true);
     Check("switch off: statusLine still there", bare["statusLine"]?["command"]?.GetValue<string>(), "'C:/Clayo/clayo.exe' --statusline");
 
-    // Settings file: an old one without the new keys reads as every group off, all ticked (D4).
+    // Settings file: an old one without the new keys reads as every group off, all ticked.
     var path = Path.Combine(dir, "settings.json");
     File.WriteAllText(path, """{"statusHeader":false,"useCodex":true}""");
     var old = ClayoSettings.Load(path);
@@ -92,14 +92,14 @@ try
     File.WriteAllText(path, """{"askGroupsOn":["nope",3,"publishing"]}""");
     Check("an unknown group in the file is ignored", AskRules.ClaudeAsk(ClayoSettings.Load(path)).SequenceEqual(ask), true);
 
-    // Codex (D1, D9): only with Also for Codex on.
+    // Codex: only with Also for Codex on.
     Check("codex off: no file", AskRules.CodexRules(on), null);
     var rules = AskRules.CodexRules(codex)!;
     var lines = rules.Split('\n', StringSplitOptions.RemoveEmptyEntries);
     Check("starts with a comment saying Clayo wrote it", lines[0].StartsWith("# Written by Clayo"), true);
     Check("a prompt rule per prefix", lines.Count(l => l.StartsWith("prefix_rule(")), AskRules.All.Sum(r => r.Codex.Length));
     Check("push as Codex reads it", lines.Contains("""prefix_rule(pattern=["git", "push"], decision="prompt")"""), true);
-    Check("every gh api call (D6)", lines.Contains("""prefix_rule(pattern=["gh", "api"], decision="prompt")"""), true);
+    Check("every gh api call", lines.Contains("""prefix_rule(pattern=["gh", "api"], decision="prompt")"""), true);
     Check("codex, switch off: no file", AskRules.CodexRules(codex with { AskGroupsOn = "" }), null);
     Check("codex, tags unticked", AskRules.CodexRules(codex with { AskOff = "tags" })!.Contains("\"tag\""), false);
     Check("codex, all unticked: no file",
@@ -131,7 +131,7 @@ try
     AskRules.SyncCodex(codex, none);
     Check("a Codex home that doesn't exist is not created", Directory.Exists(none), false);
 
-    // Your own rules (P3, D7, D8): read only, in throwaway files.
+    // Your own rules: read only, in throwaway files.
     var claudeFile = Path.Combine(dir, "claude-settings.json");
     Check("claude: a missing file is one line", OwnRulesReader.Claude(claudeFile, on).Problem, "No settings file yet.");
     File.WriteAllText(claudeFile, """{"permissions":{"allow":["Bash(npm test*)","Bash(git push*)"],"ask":["Bash(git commit*)"],"deny":["Read(./.env)"]},"model":"x"}""");

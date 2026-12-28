@@ -9,9 +9,8 @@ using CcxShell.Core;
 namespace CcxShell;
 
 /// <summary>
-/// The status strip beside a session's title, as design/settings/settings-prototype.html draws
-/// it in each theme: model · branch +n −n · context · effort, then 5h and 7d while the footer
-/// is off. Numbers rules each field off; Bars and Rings space them; Chips puts each in a pill.
+/// The status strip beside a session's title, in each theme: model · branch +n −n · context · effort, then
+/// 5h and 7d while the footer is off. Numbers rules each field off; Bars and Rings space them; Chips puts each in a pill.
 /// </summary>
 public sealed class StatusStripView : StackPanel
 {

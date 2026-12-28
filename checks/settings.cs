@@ -35,7 +35,7 @@ try
     Check("a key of the wrong type falls back, the others still count",
         ClayoSettings.Load(path), defaults with { StatusBranch = false });
 
-    // Screenshot picker (docs/SCREENSHOT.md D1): the hotkey on, the automatic offer off.
+    // Screenshot picker: the hotkey on, the automatic offer off.
     Check("screenshot hotkey is on by default", defaults.ScreenshotHotkey, true);
     Check("offering every screenshot is off by default", defaults.ScreenshotOffer, false);
     var shots = defaults with { ScreenshotHotkey = false, ScreenshotOffer = true };
@@ -49,8 +49,8 @@ try
     voice.Save(path);
     Check("voice settings load back", ClayoSettings.Load(path), voice);
 
-    // Update checks (docs/VERSION.md D3): on by default, off kept.
-    // The page theme (docs/PAGES.md, D21): one of the shipped ones, else the default.
+    // Update checks: on by default, off kept.
+    // The page theme: one of the shipped ones, else the default.
     File.WriteAllText(path, """{"pageTheme":"swiss"}""");
     Check("a page theme is kept", ClayoSettings.Load(path).PageThemeId, "swiss");
     (defaults with { PageThemeId = "aurora" }).Save(path);
@@ -58,7 +58,7 @@ try
     File.WriteAllText(path, """{"pageTheme":"../x"}""");
     Check("a name that is not a theme is the default", ClayoSettings.Load(path).PageThemeId, PageTheme.Default);
 
-    // The Pages view's filters and sort (docs/PAGES.md, P5).
+    // The Pages view's filters and sort.
     var pagesView = defaults with { PagesSort = PageSort.Name, PagesProject = @"C:\a\web", PagesAgent = "Codex", PagesSlides = true };
     pagesView.Save(path);
     Check("the Pages view's filters load back", ClayoSettings.Load(path), pagesView);
@@ -88,7 +88,7 @@ try
     File.WriteAllText(path, """{"reserveAt":"90"}""");
     Check("a threshold of the wrong type is off", ClayoSettings.Load(path).ReserveAt, 0);
 
-    // Theme: Numbers by default (D1), saved by name, anything unknown is Numbers.
+    // Theme: Numbers by default, saved by name, anything unknown is Numbers.
     Check("numbers by default", defaults.Theme, StatusTheme.Numbers);
     var rings = defaults with { Theme = StatusTheme.Rings };
     rings.Save(path);
@@ -99,7 +99,7 @@ try
     File.WriteAllText(path, """{"theme":"2"}""");
     Check("a number is not a theme", ClayoSettings.Load(path).Theme, StatusTheme.Numbers);
 
-    // Setup (docs/SETUP.md): not done, both agents in use and Claude for New session by default;
+    // Setup: not done, both agents in use and Claude for New session by default;
     // paths only when Locate… picked one.
     Check("setup not done by default", defaults.SetupDone, false);
     Check("both agents in use by default", defaults.UseClaude && defaults.UseCodex, true);

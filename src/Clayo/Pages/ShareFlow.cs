@@ -10,7 +10,7 @@ using CcxShell.UI;
 namespace CcxShell;
 
 /// <summary>
-/// Share for a page, in the viewer bar and on a card (docs/PAGES.md, P7): save a copy, make or
+/// Share for a page, in the viewer bar and on a card: save a copy, make or
 /// update a public link (a secret gist), copy it, or take it down.
 /// </summary>
 public static class ShareFlow
@@ -51,7 +51,7 @@ public static class ShareFlow
 
     /// <summary>
     /// The token and its account: Clayo's own sign-in to the Clayo Pages app, which reaches gists
-    /// and nothing else (docs/GITHUB-SIGNIN.md). Never a login the user has for other things (gh,
+    /// and nothing else. Never a login the user has for other things (gh,
     /// git). Not signed in: the sign-in window. Null when they didn't sign in.
     /// </summary>
     private static async Task<(string Token, string User)?> Login(Window? owner, string page, bool offerCopy)

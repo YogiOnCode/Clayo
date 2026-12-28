@@ -22,9 +22,8 @@ public sealed record AgentInfo(
     string? Npm);
 
 /// <summary>
-/// Finds Claude Code and Codex the way docs/SETUP.md "Detecting agents" lays out. The
-/// environment and the process runner are passed in so checks/agents.cs can fake both; the
-/// file system is real, and the check points the environment at a temp folder.
+/// Finds Claude Code and Codex. The environment and the process runner are passed in so
+/// checks/agents.cs can fake both; the file system is real, and the check points the environment at a temp folder.
 /// </summary>
 public sealed class AgentDetector(Func<string, string?> env, Func<string, string, string?> run)
 {

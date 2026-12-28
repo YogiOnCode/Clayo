@@ -11,7 +11,7 @@ public sealed record OwnRule(string Decision, string Rule, string Note = "");
 public sealed record OwnRules(string? File, IReadOnlyList<OwnRule> Rules, string? Problem = null);
 
 /// <summary>
-/// The rules already in the agents' own settings (docs/PERMISSIONS.md, D7, D8). Only ever read,
+/// The rules already in the agents' own settings. Only ever read,
 /// never the credential files, and a file that's missing or broken is one line, never an error.
 /// </summary>
 public static partial class OwnRulesReader
@@ -76,7 +76,7 @@ public static partial class OwnRulesReader
         return new(files[0], rules);
     }
 
-    // Claude: ask wins over allow, so an allow of a ticked rule's pattern still asks (D8).
+    // Claude: ask wins over allow, so an allow of a ticked rule's pattern still asks.
     private static string ClaudeNote(string rule, ClayoSettings s) =>
         AskRules.All.FirstOrDefault(r => r.Claude.Any(p => rule == $"Bash({p})" || rule == $"PowerShell({p})")) is { } hit
             ? Note(hit, AskRules.Ticked(s).Contains(hit))

@@ -58,7 +58,7 @@ public partial class App : Application
         // close that only hides.
         SessionEnding += (_, _) => window.Quit();
 
-        // Reveal, not Show: until setup is done the setup window comes first (docs/SETUP.md D6).
+        // Reveal, not Show: until setup is done the setup window comes first.
         if (!background) window.Reveal();
 
         // After MainWindow is set, so this window does not become the one whose closing ends

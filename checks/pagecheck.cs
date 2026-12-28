@@ -65,7 +65,7 @@ try
     Check("a deck: its slides counted", deck.Slides, 2);
     Check("  and the slide that is too full named", string.Join("|", deck.Overflow), "slide 2: its content doesn't fit the slide");
 
-    // Themes (P12): every layout of a deck fits and loads nothing it may not, in each of them.
+    // Themes: every layout of a deck fits and loads nothing it may not, in each of them.
     foreach (var theme in PageTheme.All)
     {
         var css = PageTheme.Css(theme.Id);
@@ -74,7 +74,7 @@ try
         Check($"  a deck in it: nothing found", $"{layouts.Errors.Count} {layouts.Blocked.Count} {layouts.Overflow.Count} {layouts.Slides}", "0 0 0 6");
     }
 
-    // Export (P6): a deck one slide per 16:9 PDF page or one PNG per slide, a page on A4 or as one image.
+    // Export: a deck one slide per 16:9 PDF page or one PNG per slide, a page on A4 or as one image.
     string[] Export(string name, string to, PageExportKind kind)
     {
         var (files, failure) = PageCheck.OnOwnThread(
@@ -99,7 +99,7 @@ try
     var pagePng = Export("page-clean.html", "clean.png", PageExportKind.Png);
     Check("a page as PNG: one file", pagePng.Length == 1 && new FileInfo(pagePng[0]).Length > 1000, true);
 
-    // Save a copy (P7): the dashboard template as one file still draws its charts with nothing
+    // Save a copy: the dashboard template as one file still draws its charts with nothing
     // linked, so it loads nothing and says nothing in the console.
     var assets = Path.Combine(AppContext.BaseDirectory, "Assets", "pages");
     foreach (var template in new[] { "dashboard", "report", "slides" })
@@ -112,7 +112,7 @@ try
         Check($"  no errors, nothing blocked", copied is { Errors.Count: 0, Blocked.Count: 0 }, true);
     }
 
-    // The Pages view's picture (P5): the first screen, 400 px wide, 16:9.
+    // The Pages view's picture: the first screen, 400 px wide, 16:9.
     var thumb = Export("page-deck.html", "thumb.png", PageExportKind.Thumb);
     var png = File.ReadAllBytes(thumb[0]);
     int Be(int at) => png[at] << 24 | png[at + 1] << 16 | png[at + 2] << 8 | png[at + 3];

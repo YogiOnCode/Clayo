@@ -10,8 +10,8 @@ public interface IAgent
 
     /// <summary>
     /// Claude takes the id we pick, so a new pane's row exists before the first message.
-    /// Codex picks its own; Clayo finds it afterwards (docs/SETUP.md, "Finding a new Codex
-    /// session"). When false, the commands get a null newId.
+    /// Codex picks its own; Clayo finds it afterwards.
+    /// When false, the commands get a null newId.
     /// </summary>
     bool KnowsIdUpfront { get; }
 

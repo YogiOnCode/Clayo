@@ -64,7 +64,7 @@ Check("reset passed", StatusStrip.ResetIn(now.AddMinutes(-1), now), "now");
 }
 
 {
-    // Footer off: the limits move into the header (D5).
+    // Footer off: the limits move into the header.
     var s = StatusStrip.For(status, git, limits, all with { StatusFooter = false }, now)!;
     Check("5h label", s.FiveHour?.Label, "5h");
     Check("5h reset", s.FiveHour?.Detail, "\u21BB 1h20m");
@@ -125,11 +125,11 @@ Check("effort unknown shows no steps", StatusStrip.EffortStep("turbo"), -1);
     Check("reserve off keeps the band", StatusStrip.Footer(near, all, now)[0].Band, Band.Orange);
     Check("a limit the reserve does not watch keeps its band",
         StatusStrip.Footer(near, at80 with { ReserveFiveHour = false }, now)[0].Band, Band.Orange);
-    Check("the reserve shows in the header too (D5)",
+    Check("the reserve shows in the header too",
         StatusStrip.For(status, git, near, at80 with { StatusFooter = false }, now)!.FiveHour?.Band, Band.Red);
     Check("a stale limit is not past the reserve", StatusStrip.Footer(near, at80, now.AddHours(2))[0].Band, Band.Orange);
 
-    // The offer to continue in the other agent (docs/HANDOFF.md, H4): at 90%, once per window.
+    // The offer to continue in the other agent: at 90%, once per window.
     var full = new AccountLimits(new Limit(92, now.AddHours(1)), new Limit(14, now.AddDays(4)), at);
     var offer = new OfferWatch();
     Check("under 90%: no offer", offer.Due(AgentKind.Claude, near, all, now), null);

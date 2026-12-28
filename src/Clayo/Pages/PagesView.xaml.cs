@@ -31,7 +31,7 @@ public sealed class PageCard(PageEntry entry, string sub) : INotifyPropertyChang
 }
 
 /// <summary>
-/// Every page from every session (docs/PAGES.md, P5): search, filters, sort and a grid of
+/// Every page from every session: search, filters, sort and a grid of
 /// cards to open, export, show in Explorer or delete. MainWindow shows it in the terminal
 /// side's place and does what needs a session.
 /// </summary>

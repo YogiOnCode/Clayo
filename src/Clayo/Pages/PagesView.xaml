@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{StaticResource TerminalBg}">
 
-  <!-- Every page from every session (docs/PAGES.md, P5). It takes the terminal side's place,
+  <!-- Every page from every session. It takes the terminal side's place,
        header included, as Settings does. -->
   <UserControl.Resources>
     <!-- A filter tick the size of the TinyCombo beside it: same text, same padding, so the

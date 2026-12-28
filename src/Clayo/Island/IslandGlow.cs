@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Shapes;
 using CcxShell.Core;
+using static CcxShell.Core.User32;
 
 namespace CcxShell;
 
@@ -22,7 +23,6 @@ public sealed class IslandGlow : Window
     public const double GlowWidth = 760;
     public const double GlowHeight = 200;
 
-    // The glow table in docs/ISLAND.md.
     public static readonly Color Warm = Color.FromRgb(255, 186, 140);
     public static readonly Color Blue = Color.FromRgb(120, 165, 255);
     public static readonly Color Amber = Color.FromRgb(255, 168, 60);
@@ -307,21 +307,6 @@ public sealed class IslandGlow : Window
         return brush;
     }
 
-    [DllImport("user32.dll")]
-    private static extern int GetWindowLong(IntPtr hwnd, int index);
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(
-        IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-
     private static readonly IntPtr HWND_TOPMOST = new(-1);
-    private const int GWL_EXSTYLE = -20;
-    private const int WS_EX_TRANSPARENT = 0x00000020;
-    private const int WS_EX_TOOLWINDOW = 0x00000080;
     private const int WS_EX_LAYERED = 0x00080000;
-    private const int WS_EX_NOACTIVATE = 0x08000000;
-    private const uint SWP_NOACTIVATE = 0x0010;
 }

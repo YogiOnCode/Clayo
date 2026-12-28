@@ -2,7 +2,7 @@
 #:project ../src/Clayo/CcxShell.csproj
 using CcxShell.Core;
 
-// The setup window's states (design/setup/setup-prototype.html) from made-up detector results.
+// The setup window's states from made-up detector results.
 int fail = 0;
 void Check<T>(string name, T got, T want)
 {

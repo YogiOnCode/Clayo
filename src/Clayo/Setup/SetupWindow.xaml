@@ -14,7 +14,7 @@
         TextOptions.TextFormattingMode="Display"
         UseLayoutRounding="True">
 
-  <!-- design/setup/setup-prototype.html. The prototype's 36 px title bar is the system's dark
+  <!-- The prototype's 36 px title bar is the system's dark
        caption here, as for the main window, so the content is the 760 x 524 below it. -->
 
   <Window.Resources>

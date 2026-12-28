@@ -635,7 +635,7 @@ Check("busy never shows it",
     Check("a drag that wandered off brings it back when it returns", Hold(t, drag, 2050, 2400), IslandState.Drop);
 }
 
-// The screenshot picker (docs/SCREENSHOT.md): asked for, so it outranks everything, and it
+// The screenshot picker: asked for, so it outranks everything, and it
 // gives up after 15 s unless the cursor is on it.
 {
     var away = rest with { CursorY = 500 };

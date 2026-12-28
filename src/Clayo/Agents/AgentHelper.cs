@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace CcxShell.Core;
 
 /// <summary>
-/// What the setup window's Install and Sign in run (docs/SETUP.md D2): the agent's own
+/// What the setup window's Install and Sign in run: the agent's own
 /// installer or login, in a PowerShell window the user can watch and answer. Never elevated,
 /// never hidden. The window waits for Enter, so an error stays readable.
 /// </summary>

@@ -6,8 +6,8 @@ using System.Text;
 namespace CcxShell.Core;
 
 /// <summary>
-/// The handoff note as the session's own agent writes it, the way /compact sums a session up
-/// (docs/HANDOFF.md, H1b). The agent runs hidden on a copy of the session that is never
+/// The handoff note as the session's own agent writes it, the way /compact sums a session up.
+/// The agent runs hidden on a copy of the session that is never
 /// saved, so the session itself gets no extra turn and no new row shows in the sidebar.
 /// When it fails, is at its limit or takes too long, Clayo writes the note itself (HandoffNote).
 /// </summary>

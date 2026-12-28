@@ -7,8 +7,8 @@ using CcxShell.UI;
 namespace CcxShell;
 
 /// <summary>
-/// Finds Claude Code and Codex and lets you choose which Clayo uses (design/setup,
-/// docs/SETUP.md). It saves nothing itself: Open Clayo hands the choices to MainWindow, which
+/// Finds Claude Code and Codex and lets you choose which Clayo uses.
+/// It saves nothing itself: Open Clayo hands the choices to MainWindow, which
 /// owns the settings, so a later save there can't undo them. Start at login is the one
 /// exception, written at once as in Settings, because it lives in the Run key. PATH is
 /// written on Open Clayo, because ticked is its default before anything was written.

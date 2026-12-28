@@ -14,7 +14,7 @@ public sealed class GitHubException(HttpStatusCode status, string message) : Exc
 }
 
 /// <summary>
-/// A public link to a page (D14): a secret gist with a gistpreview or githack preview. The
+/// A public link to a page: a secret gist with a gistpreview or githack preview. The
 /// login is Clayo's own gist-only sign-in (GitHubSignIn), never one the user has for other
 /// things (gh, git). No WPF.
 /// </summary>
