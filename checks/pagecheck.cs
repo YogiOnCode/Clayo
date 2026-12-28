@@ -52,6 +52,12 @@ try
         return result ?? new PageCheckResult(name, 0, 0, [], [], [], []);
     }
 
+    // The browser's first start on a fresh CI machine can take longer than the 15 s a check gets,
+    // so it is started once here, with longer to do it.
+    var (_, cold) = PageCheck.OnOwnThread(
+        () => PageExport.Run(Path.Combine(fixtures, "page-clean.html"), Path.Combine(dir, "warm-up.png"), PageExportKind.Thumb, themeCss: ""), TimeSpan.FromSeconds(60));
+    Check("the browser starts", cold, null);
+
     var good = Run("page-clean.html");
     Check("a clean page: nothing found", $"{good.Errors.Count} {good.Blocked.Count} {good.Overflow.Count} {good.Slides}", "0 0 0 0");
     Check("  two screenshots, written", good.Shots.Count == 2 && Directory.GetFiles(dir, "page-clean-*.png").All(f => new FileInfo(f).Length > 1000), true);
