@@ -124,7 +124,9 @@
   // show half-painted frames. WebGL paints a frame in one go. If the GPU context is
   // lost, dropping the addon falls back to the DOM renderer instead of a blank pane.
   // A hidden pane draws nothing, so it gives its GPU context up until it is shown ("gpu"):
-  // each one holds its own glyph textures in the GPU process.
+  // each one holds its own glyph textures in the GPU process. Disposing the addon only drops
+  // the canvas and leaves its context to garbage collection, and as panes were opened and
+  // closed those piled up to ~470 MB (scripts/measure.ps1), so it is ended here.
   let webgl = null;
   function gpu(on) {
     if (on && !webgl) {
@@ -135,8 +137,10 @@
         webgl = addon;
       } catch (_) { /* no WebGL: DOM renderer */ }
     } else if (!on && webgl) {
+      const contexts = Array.from(term.element.querySelectorAll("canvas"), function (c) { return c.getContext("webgl2"); });
       webgl.dispose();
       webgl = null;
+      contexts.forEach(function (gl) { if (gl) gl.getExtension("WEBGL_lose_context")?.loseContext(); });
     }
   }
   gpu(true);
