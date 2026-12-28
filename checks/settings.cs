@@ -76,6 +76,10 @@ try
 
     // Reserve (step 6): off by default, one of the offered thresholds, else off.
     Check("reserve is off by default", defaults.ReserveAt, 0);
+    Check("the offer of another agent near a limit is on by default", defaults.OfferOtherAgent, true);
+    var noOffer = defaults with { OfferOtherAgent = false };
+    noOffer.Save(path);
+    Check("  and switched off loads back", ClayoSettings.Load(path), noOffer);
     var reserve = defaults with { ReserveAt = 80, ReserveSevenDay = false };
     reserve.Save(path);
     Check("a reserve loads back", ClayoSettings.Load(path), reserve);

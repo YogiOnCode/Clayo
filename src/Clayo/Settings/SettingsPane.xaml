@@ -595,6 +595,22 @@
                     </StackPanel>
                   </DockPanel>
                 </Border>
+                <!-- docs/HANDOFF.md, H4. -->
+                <Border Background="Transparent" Cursor="Hand"
+                        BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0"
+                        Tag="{Binding ElementName=OfferSwitch}" MouseLeftButtonUp="SwitchRow_Click">
+                  <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Style="{StaticResource RowIcon}" Text="&#xE8AB;" />
+                    <CheckBox x:Name="OfferSwitch" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                              AutomationProperties.Name="Offer another agent near a limit" Click="Shots_Click" />
+                    <TextBlock x:Name="OfferState" Style="{StaticResource SwitchState}" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Style="{StaticResource RowTitle}" Text="Offer another agent near a limit" />
+                      <TextBlock Style="{StaticResource RowText}"
+                                 Text="When a working session's agent passes 90% of a limit, Clayo offers once to continue it in your other agent. Needs both agents in use." />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
               </StackPanel>
             </Border>
           </StackPanel>

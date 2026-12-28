@@ -82,6 +82,7 @@ public partial class SettingsPane : UserControl
         ShowStatusPage();
         ShotKeySwitch.IsChecked = settings.ScreenshotHotkey;
         ShotOfferSwitch.IsChecked = settings.ScreenshotOffer;
+        OfferSwitch.IsChecked = settings.OfferOtherAgent;
         ShowShots(shotKeyTaken);
         Choose(PageThemeCards, settings.PageThemeId);
         ShowGitHub();
@@ -143,6 +144,7 @@ public partial class SettingsPane : UserControl
         {
             ScreenshotHotkey = ShotKeySwitch.IsChecked == true,
             ScreenshotOffer = ShotOfferSwitch.IsChecked == true,
+            OfferOtherAgent = OfferSwitch.IsChecked == true,
         };
         SettingsChanged?.Invoke(_settings);
     }
@@ -152,6 +154,7 @@ public partial class SettingsPane : UserControl
     {
         ShotKeyState.Text = _settings.ScreenshotHotkey ? "On" : "Off";
         ShotOfferState.Text = _settings.ScreenshotOffer ? "On" : "Off";
+        OfferState.Text = _settings.OfferOtherAgent ? "On" : "Off";
         ShotKeyText.Text = _settings.ScreenshotHotkey && shotKeyTaken
             ? "Another app has Ctrl+Alt+S, so the shortcut is off. Close that app's shortcut, then switch this off and on."
             : "Take a screenshot (Win+Shift+S), then press Ctrl+Alt+S: the island asks which session it is for.";
