@@ -35,6 +35,8 @@ Close the window and they keep running.
 
 ## Start in one agent, carry on in the other
 
+*Coming in the next release.*
+
 Claude is near its limit, or you want a second opinion from Codex. **Branch from here ›
 Branch in Codex** (or right-click a session › **Continue in Codex**) and the session sums
 itself up, the way `/compact` does. Codex opens in the same folder, reads that note, tells
@@ -55,7 +57,8 @@ while a permission prompt waits for your answer.
 
 No more `/usage` to find out you're at 95%. Every pane shows its model, context used, effort,
 and git branch with diff. The sidebar keeps your **5-hour and 7-day limits** with the time to
-reset, as Numbers, Bars, Rings or Chips, green to red. Near a limit, the island warns you once.
+reset, as Numbers, Bars, Rings or Chips, green to red. Set a reserve in
+Settings and the island warns you once when you pass it.
 
 ![Context, model and limits in the pane header and sidebar, switching themes](media/usage.gif)
 
@@ -157,8 +160,9 @@ the latest release when it starts and every 12 hours after. Your settings are ke
 
 **Uninstalling.** In **Settings › Agents**, untick **Start Clayo when I sign in** and **Add
 clayo to my PATH** and press **Open Clayo**. **Quit Clayo** from the gear menu, then delete
-`%LOCALAPPDATA%\Programs\Clayo` (and `%LOCALAPPDATA%\Clayo` for your settings). Your Claude
-Code and Codex sessions aren't touched.
+`%LOCALAPPDATA%\Programs\Clayo` (and `%LOCALAPPDATA%\Clayo` for your settings and the speech
+model). If **Also apply to Codex** is on in **Settings › Security**, turn it off first. Your
+Claude Code and Codex sessions aren't touched.
 
 </details>
 
@@ -203,6 +207,7 @@ same SDK.
 | [The Island](https://github.com/YogiOnCode/Clayo/wiki/The-Island) | Notices, peek, drop to open, screenshots |
 | [Status Bar and Limits](https://github.com/YogiOnCode/Clayo/wiki/Status-Bar-and-Limits) | Pane header, usage limits, themes |
 | [Pages](https://github.com/YogiOnCode/Clayo/wiki/Pages) | `/page`, the Pages view, export and sharing |
+| [Voice](https://github.com/YogiOnCode/Clayo/wiki/Voice) | Setting it up, dictating, languages, memory |
 | [Settings](https://github.com/YogiOnCode/Clayo/wiki/Settings) | Every option, Security included |
 | [Troubleshooting](https://github.com/YogiOnCode/Clayo/wiki/Troubleshooting) | When something looks wrong |
 | [How It Works](https://github.com/YogiOnCode/Clayo/wiki/How-It-Works) | The code, module by module |
@@ -218,11 +223,18 @@ not in an issue.
 
 ## Privacy
 
-Not affiliated with Anthropic or OpenAI. Clayo reads `~/.claude` and `~/.codex` and never
-writes to either. Its only network call of its own is asking GitHub for the latest release, at
-start and every 12 hours; a page goes online only when you create a public link for it. Where
-Clayo keeps files is listed in
-[How It Works](https://github.com/YogiOnCode/Clayo/wiki/How-It-Works#where-clayo-keeps-its-files).
+Not affiliated with Anthropic or OpenAI. Clayo has no server and collects
+nothing about you.
+
+- **Your agents' files.** Clayo reads `~/.claude` and `~/.codex` and doesn't change what's
+  there. The one file it can add is `~/.codex/rules/clayo.rules`, only while **Also apply to
+  Codex** is on.
+- **What it goes online for.** Asking GitHub for the latest release, at start and every 12
+  hours (you can switch it off). The speech model, once, when you press **Download**. Any
+  library a page links to, when you view, save or share it. A page itself goes online only when you
+  create a public link for it.
+- **Where it keeps its files.** Listed in
+  [How It Works](https://github.com/YogiOnCode/Clayo/wiki/How-It-Works#where-clayo-keeps-its-files).
 
 MIT licensed, see [LICENSE](LICENSE). Bundles [xterm.js](https://github.com/xtermjs/xterm.js)
 and its fit and WebGL addons (MIT, see `src/Clayo/Assets/xterm/LICENSE.xterm`), and
