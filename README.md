@@ -33,6 +33,16 @@ folder, Claude Code and Codex side by side. Search, rename, resume with a click.
 **Branch from here** forks a conversation into a new session, nested under its parent.
 Close the window and they keep running.
 
+## Start in one agent, carry on in the other
+
+Claude is near its limit, or you want a second opinion from Codex. **Branch from here ›
+Branch in Codex** (or right-click a session › **Continue in Codex**) and the session sums
+itself up, the way `/compact` does. Codex opens in the same folder, reads that note, tells
+you in a few lines where things stand, and waits for you. It works the other way round too,
+and the new session sits under the one it came from. The original is left as it is.
+
+![Branch from here › Branch in Codex: the session sums up, and Codex picks it up under the Claude session](media/handoff.gif)
+
 ## The island tells you who needs you
 
 A small pill drops from the top of your screen when a session needs you or has finished,
@@ -77,6 +87,15 @@ Win+Shift+S, then **Ctrl+Alt+S**: the island asks which session it's for, and th
 in that prompt, ready for your question.
 
 ![Ctrl+Alt+S: the island asks which session, and the screenshot lands in its prompt](media/screenshot.gif)
+
+## Say it instead of typing it
+
+**Ctrl+Alt+V** from any app, or the microphone in a session's header, and speak. The island
+shows your words as you say them, and they land in that session's prompt, not sent: read,
+fix, press Enter. Speech is turned into text on your PC, so nothing you say is sent anywhere
+or kept. Turn it on in **Settings › Voice**.
+
+![Ctrl+Alt+V: the island listens, and the words land in the session's prompt](media/voice.gif)
 
 ## And the small things
 
@@ -165,6 +184,9 @@ same SDK.
 
 - **New session**: the button at the bottom of the sidebar, or `clayo` in a folder.
 - **Branch**: open a session, then **Branch from here** in its header.
+- **Carry on in the other agent**: **Branch from here › Branch in …**, or right-click a
+  session › **Continue in …**.
+- **Voice**: **Ctrl+Alt+V**, or the microphone in a session's header.
 - **A page**: `/page <what you want>` in a pane, or the **Page** button.
 - **Settings**: the gear menu, or `Ctrl+,`.
 - **Quit**: **Quit Clayo** in the gear menu or the island's menu. The close button only hides
@@ -175,7 +197,7 @@ same SDK.
 | | |
 |---|---|
 | [Features](https://github.com/YogiOnCode/Clayo/wiki/Features) | Every feature with a short demo |
-| [Claude Code and Codex](docs/AGENTS.md) | What works with each, Pages, installing them by hand |
+| [Claude Code and Codex](docs/AGENTS.md) | What works with each, carrying a session over, Pages, voice, installing them by hand |
 | [Install](https://github.com/YogiOnCode/Clayo/wiki/Install) | Download, first run, updating, uninstalling |
 | [Sessions and Branching](https://github.com/YogiOnCode/Clayo/wiki/Sessions-and-Branching) | What each button runs |
 | [The Island](https://github.com/YogiOnCode/Clayo/wiki/The-Island) | Notices, peek, drop to open, screenshots |
