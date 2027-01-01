@@ -11,6 +11,7 @@ using System.Windows.Media;
 using CcxShell.Core;
 using CcxShell.UI;
 using Microsoft.Win32;
+using static CcxShell.Core.User32;
 
 namespace CcxShell;
 
@@ -479,44 +480,7 @@ public partial class MainWindow : Window
 
     // -------------------------------------------------------------- placement
 
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MONITORINFO
-    {
-        public int cbSize;
-        public RECT rcMonitor;
-        public RECT rcWork;
-        public int dwFlags;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
-
-    /// <summary>
-    /// Point-based, not window-based. MonitorFromWindow's MONITOR_DEFAULTTOPRIMARY is only a
-    /// fallback for a window that intersects no monitor at all — given a window already
-    /// touching a screen it returns that screen and ignores the flag, which is exactly the
-    /// case we are trying to correct. The primary monitor's origin is (0,0) by definition,
-    /// so asking about that point names it unambiguously.
-    /// </summary>
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromPoint(POINT point, int flags);
-
-    [DllImport("user32.dll")]
-    private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
-
-    [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(
-        IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
-
     private const int MONITOR_DEFAULTTOPRIMARY = 1;
-    private const uint SWP_NOZORDER = 0x0004;
-    private const uint SWP_NOACTIVATE = 0x0010;
 
     /// <summary>
     /// Open centred on the primary monitor, at a size that fits there.
@@ -539,6 +503,11 @@ public partial class MainWindow : Window
         if (!GetWindowRect(hwnd, out var win)) return;
 
         var info = new MONITORINFO { cbSize = Marshal.SizeOf<MONITORINFO>() };
+        // Point-based, not window-based. MonitorFromWindow's MONITOR_DEFAULTTOPRIMARY is only a
+        // fallback for a window that intersects no monitor at all — given a window already
+        // touching a screen it returns that screen and ignores the flag, which is exactly the
+        // case we are trying to correct. The primary monitor's origin is (0,0) by definition,
+        // so asking about that point names it unambiguously.
         var monitor = MonitorFromPoint(default, MONITOR_DEFAULTTOPRIMARY);
         if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return;
 
@@ -590,7 +559,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// docs/SETUP.md D6: never set up, or none of the agents you use is where it was. Located
+    /// Never set up, or none of the agents you use is where it was. Located
     /// only, not run, so asking costs a few file checks.
     /// </summary>
     private bool NeedsSetup
@@ -752,18 +721,18 @@ public partial class MainWindow : Window
             EmptyState.Text = "No transcripts found under ~\\.claude or ~\\.codex.\nStart a session and it will show up here.";
     }
 
-    /// <summary>
-    /// Codex picks its own ids, so a new Codex pane or fork is re-keyed from its placeholder to
-    /// the transcript it turns out to be, once that appears (docs/SETUP.md, "Finding a new
-    /// Codex session"). Done before the rows are folded in, so the transcript lands on the
-    /// pane's row instead of growing a second one.
-    /// </summary>
     // Generous: a Codex update or sign-in screen can hold up its start.
     private static readonly TimeSpan CodexStartLimit = TimeSpan.FromMinutes(10);
 
     private static bool SameFolder(string a, string b) => string.Equals(
         Path.TrimEndingDirectorySeparator(a), Path.TrimEndingDirectorySeparator(b), StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>
+    /// Codex picks its own ids, so a new Codex pane or fork is re-keyed from its placeholder to
+    /// the transcript it turns out to be, once that appears.
+    /// Done before the rows are folded in, so the transcript lands on the
+    /// pane's row instead of growing a second one.
+    /// </summary>
     private void BindCodexPanes(IReadOnlyList<SessionInfo> codex)
     {
         foreach (var wait in _unbound.ToList())
@@ -1157,7 +1126,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// With both agents in use, Branch from here asks which: the session's own is a real copy,
-    /// the other is a handoff (docs/HANDOFF.md, D8). With one agent it branches at once.
+    /// the other is a handoff. With one agent it branches at once.
     /// </summary>
     private void Fork_Click(object sender, RoutedEventArgs e)
     {
@@ -1892,7 +1861,7 @@ public partial class MainWindow : Window
 
     /// <summary>
     /// Up to <paramref name="max"/> open sessions for the screenshot picker, the one you used
-    /// last first (docs/SCREENSHOT.md D3).
+    /// last first.
     /// </summary>
     public IReadOnlyList<PickChoice> RecentSessions(int max) =>
         _used.Concat(PaneHost.Children.OfType<TerminalPane>())
@@ -1907,7 +1876,7 @@ public partial class MainWindow : Window
     /// <summary>
     /// Brings Clayo forward on that session with the image in its prompt, not sent. With no
     /// pane, or one that has closed or whose shell exited meanwhile, a new session gets it, in
-    /// the folder of the one picked or of the session used last (D4).
+    /// the folder of the one picked or of the session used last.
     /// </summary>
     public void SendImage(TerminalPane? pane, string path)
     {

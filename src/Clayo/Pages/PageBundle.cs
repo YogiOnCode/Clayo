@@ -7,9 +7,9 @@ using System.Text.RegularExpressions;
 namespace CcxShell.Core;
 
 /// <summary>
-/// A page as one file that opens anywhere with no network (D14): sealed as the viewer shows it,
+/// A page as one file that opens anywhere with no network: sealed as the viewer shows it,
 /// in the theme picked, with Clayo's stylesheet and script inside it, Chart.js and Mermaid only
-/// when the page uses them, and the CDN scripts and stylesheets it links (D4) fetched once into
+/// when the page uses them, and the CDN scripts and stylesheets it links fetched once into
 /// %LOCALAPPDATA%\Clayo\cdn. No WPF.
 /// </summary>
 public static partial class PageBundle

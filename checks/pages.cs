@@ -48,7 +48,7 @@ foreach (var other in new[]
 })
     Check($"left alone: {other}", PageHtml.Seal(other).EndsWith(">" + other), true);
 
-// A theme goes in after Clayo's stylesheet and before anything the page styles itself (P12).
+// A theme goes in after Clayo's stylesheet and before anything the page styles itself.
 const string Theme = ":root {\n  --accent: red;\n}\n";
 var own = page.Replace("</head>", "<style>h1 { color: blue; }</style>\n</head>");
 var themed = PageHtml.Seal(own, Theme);
@@ -105,7 +105,7 @@ try
     PageFolder.HideFromGit(plain);
     Check("a folder that is not a repo: nothing written", Directory.EnumerateFileSystemEntries(plain).Any(), false);
 
-    // Setup: the guide, templates and shared files land in the project's .clayo (P4).
+    // Setup: the guide, templates and shared files land in the project's .clayo.
     var assets = Path.Combine(dir, "assets");
     Directory.CreateDirectory(Path.Combine(assets, "templates"));
     File.WriteAllText(Path.Combine(assets, "page-guide.md"), "guide 1");
@@ -139,7 +139,7 @@ try
     PageFolder.Setup(plain, assets);
     Check("  the default again: Clayo's stylesheet alone", File.ReadAllText(sheet), "css");
 
-    // Claude's /page (P14): written once, kept up to date, a user's own never touched.
+    // Claude's /page: written once, kept up to date, a user's own never touched.
     var cmdRepo = Path.Combine(dir, "cmd");
     Directory.CreateDirectory(Path.Combine(cmdRepo, ".git"));
     var cmd = Path.Combine(cmdRepo, ".claude", "commands", "page.md");
@@ -184,7 +184,7 @@ try
     File.WriteAllText(json, "not json");
     Check("a broken index reads as empty", new PageIndex(json).Count, 0);
 
-    // The Pages view (P5): a scan finds pages written outside Clayo; filter, sort, remove.
+    // The Pages view: a scan finds pages written outside Clayo; filter, sort, remove.
     var scanned = new PageIndex(Path.Combine(dir, "scan.json"));
     scanned.Record([mine], plain, "s1", "Claude");
     var outside = Path.Combine(clayo, "pages", "outside.html");
@@ -238,7 +238,7 @@ try
     Check("  a removed page's picture is pruned, the others kept",
         (File.Exists(PageThumbs.PathFor(outside, thumbs)), File.Exists(PageThumbs.PathFor(mine, thumbs))), (false, true));
 
-    // Save a copy (P7): one file with everything inside, libraries only when used.
+    // Save a copy: one file with everything inside, libraries only when used.
     var lib = Path.Combine(dir, "lib");
     Directory.CreateDirectory(lib);
     File.WriteAllText(Path.Combine(lib, "clayo-page.css"), ".a { color: red } /* $1 </style> */");
@@ -269,7 +269,7 @@ try
     Check("  one it can't: its link kept", cdnCopy.Contains("src=\"https://unpkg.com/x@1.0.0/x.js\""), true);
     Check("  another host: never fetched", fetched.Any(u => u.Contains("example.com")), false);
 
-    // Before a page leaves the PC (P7, D16): each kind is found, on its line.
+    // Before a page leaves the PC: each kind is found, on its line.
     string Found(string text) => string.Join("|", SecretScan.Find(text).Select(f => $"{f.Line}:{f.What}"));
     Check("scan: a GitHub token", Found("<p>\nghp_" + new string('a', 36)), "2:a GitHub token");
     Check("  a fine-grained one", Found("github_pat_" + new string('B', 30)), "1:a GitHub token");
@@ -311,7 +311,7 @@ try
     Check("live: a page at the limit", GitHubGist.FitsLive(new string('a', GitHubGist.LiveMax)), true);
     Check("  a byte over", GitHubGist.FitsLive(new string('a', GitHubGist.LiveMax - 1) + "é"), false);
 
-    // Clayo's own sign-in (docs/GITHUB-SIGNIN.md): GitHub's answers, and the token kept here.
+    // Clayo's own sign-in: GitHub's answers, and the token kept here.
     var signAt = new DateTime(2026, 11, 20, 12, 0, 0, DateTimeKind.Utc);
     System.Text.Json.Nodes.JsonObject J(string json) => System.Text.Json.Nodes.JsonNode.Parse(json)!.AsObject();
     var signed = GitHubSignIn.Answer(J("""{"access_token":"ghu_a","expires_in":28800,"refresh_token":"ghr_r","refresh_token_expires_in":15897600,"token_type":"bearer","scope":""}"""), 5, signAt);
@@ -357,7 +357,7 @@ try
     Check("  a broken entry is skipped", new PageShares(Path.Combine(dir, "shares.json")).All().Count, 0);
     Check("filter: shared only", string.Join(",", PageIndex.Filter([fixture[0], fixture[1] with { Shared = true }], new(Shared: true)).Select(p => p.Title)), "alpha");
 
-    // The text twin (P9, D18): markdown made from the page, for other sessions to read.
+    // The text twin: markdown made from the page, for other sessions to read.
     var fixtures = Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "checks", "fixtures");
     if (!Directory.Exists(fixtures)) fixtures = Path.Combine(Environment.CurrentDirectory, "fixtures");
     var made = new DateTime(2026, 11, 18, 12, 0, 0);

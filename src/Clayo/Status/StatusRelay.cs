@@ -64,7 +64,7 @@ public static class StatusRelay
     /// <summary>
     /// The --settings file's contents. The rest of the user's statusLine (padding and the like)
     /// is copied as it is. Ask rules go in permissions.ask, which only adds to the user's own:
-    /// Claude Code merges the arrays, and ask wins over allow (D3). None, no permissions key.
+    /// Claude Code merges the arrays, and ask wins over allow. None, no permissions key.
     /// </summary>
     public static string SettingsJson(string exePath, JsonObject? userStatusLine, IReadOnlyList<string> ask)
     {

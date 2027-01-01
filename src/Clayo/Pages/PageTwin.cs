@@ -8,7 +8,7 @@ using System.Text.RegularExpressions;
 namespace CcxShell.Core;
 
 /// <summary>
-/// A page's text twin (D18): `<name>.md` beside `<name>.html`, made by Clayo whenever the page
+/// A page's text twin: `<name>.md` beside `<name>.html`, made by Clayo whenever the page
 /// changes, so another session reads the page without parsing HTML and the agent writes nothing
 /// more. Headings and text as markdown, tables as tables, a chart's data as a table, Mermaid as
 /// a mermaid block, a deck's slides between `---`. No WPF.

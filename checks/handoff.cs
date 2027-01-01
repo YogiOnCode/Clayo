@@ -2,7 +2,7 @@
 #:project ../src/Clayo/CcxShell.csproj
 using CcxShell.Core;
 
-// The handoff note (docs/HANDOFF.md, H1a): what another agent is given to carry a session on.
+// The handoff note: what another agent is given to carry a session on.
 // The transcripts are small hand-written fixtures, never a real session.
 int fail = 0;
 void Check<T>(string name, T got, T want)
@@ -59,7 +59,7 @@ try
 
     Check("a transcript that is gone: still a note", HandoffNote.Build(Path.Combine(dir, "none.jsonl"), AgentKind.Codex, "id", dir, null, at).Contains("## The goal"), true);
 
-    // The summary the session's own agent writes (H1b), and Clayo's note when it can't.
+    // The summary the session's own agent writes, and Clayo's note when it can't.
     var q = AgentHelper.Quote(HandoffSummary.Prompt);
     Check("claude: sums up a copy that is never saved",
         HandoffSummary.Command(AgentKind.Claude, @"C:\bin\claude.exe", "abc", @"C:\t\s.md"),

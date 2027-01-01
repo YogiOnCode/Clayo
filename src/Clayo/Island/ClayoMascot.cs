@@ -9,9 +9,8 @@ namespace CcxShell.UI;
 public enum MascotMove { Idle, Talk, Walk, Wave, Peek, Alert, Jump, Listen }
 
 /// <summary>
-/// The Voxel 3D mascot, drawn natively so the island needs no WebView2. A port of
-/// <c>svg.mascot.voxel</c> in design/mascot/clayo-mascot.html: same 64x64 grid, colours and
-/// moves, so the HTML stays the reference. All geometry is in grid units on one canvas, which
+/// The Voxel 3D mascot, drawn natively so the island needs no WebView2. A port of an SVG and
+/// CSS design: same 64x64 grid, colours and moves. All geometry is in grid units on one canvas, which
 /// lets every transform name its pivot in grid units too, like the CSS transform-origins.
 /// </summary>
 public sealed class ClayoMascot : Viewbox

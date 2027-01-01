@@ -9,13 +9,12 @@ public enum TurnState { Working, Done, Stopped }
 
 /// <summary>
 /// Reads Codex transcripts from CODEX_HOME (else ~\.codex) as sidebar rows, the way
-/// SessionStore does for Claude Code. Never writes there. The layout is in docs/SETUP.md,
-/// "Codex, as found on this machine".
+/// SessionStore does for Claude Code. Never writes there.
 /// </summary>
 public sealed class CodexSessionStore(string home) : ISessionSource
 {
-    // A transcript only grows, and resuming one keeps its file time (docs/SETUP.md,
-    // "Recency"), so its length is what says it changed.
+    // A transcript only grows, and resuming one keeps its file time,
+    // so its length is what says it changed.
     private readonly Dictionary<string, (long size, SessionInfo info)> _cache = new(StringComparer.OrdinalIgnoreCase);
     private FileSystemWatcher? _watcher;
     private System.Threading.Timer? _debounce;
@@ -183,8 +182,8 @@ public sealed class CodexSessionStore(string home) : ISessionSource
     }
 
     /// <summary>
-    /// The session a pane Clayo started turned out to be (docs/SETUP.md, "Finding a new Codex
-    /// session"): for a fork, the one naming parentId; else a non-fork in the pane's folder.
+    /// The session a pane Clayo started turned out to be:
+    /// for a fork, the one naming parentId; else a non-fork in the pane's folder.
     /// Either way started after the pane and not another pane's. Oldest first, so two panes
     /// in one folder bind in start order.
     ///

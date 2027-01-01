@@ -169,7 +169,7 @@
       </Setter>
     </Style>
 
-    <!-- An on/off switch, from design/settings: an outlined track that fills with clay when on,
+    <!-- An on/off switch: an outlined track that fills with clay when on,
          its knob sliding across. A CheckBox underneath, so Space, clicks on its label and
          screen readers work as they do for any checkbox. -->
     <Style x:Key="Switch" TargetType="CheckBox">
@@ -242,7 +242,7 @@
       </Setter>
     </Style>
 
-    <!-- A tick box, from design/settings: an outlined square that tints clay with a clay tick
+    <!-- A tick box: an outlined square that tints clay with a clay tick
          when on, and greys out with its label when disabled. -->
     <Style x:Key="Tick" TargetType="CheckBox">
       <Setter Property="Foreground" Value="{StaticResource TextPrimary}" />
@@ -312,7 +312,7 @@
       <Setter Property="Foreground" Value="#E6E9EE" />
     </Style>
 
-    <!-- The setup window's one way forward (design/setup): a filled clay face with dark text,
+    <!-- The setup window's one way forward: a filled clay face with dark text,
          graphite and faint when it can't be used yet. -->
     <Style x:Key="ClayButton" TargetType="Button">
       <Setter Property="Background" Value="{StaticResource Clay}" />

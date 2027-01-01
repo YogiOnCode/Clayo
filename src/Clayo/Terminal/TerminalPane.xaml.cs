@@ -387,7 +387,7 @@ public partial class TerminalPane : UserControl
         if (Clipboard.ContainsText() || !Clipboard.ContainsFileDropList()) return;
         var paths = Clipboard.GetFileDropList().Cast<string>().ToList();
         // An image goes in as a terminal paste, which both agents turn into an [Image #n]
-        // attachment (docs/SCREENSHOT.md, P0); typed, Claude takes it as plain text. Codex
+        // attachment; typed, Claude takes it as plain text. Codex
         // uses it where it is, so its pane remembers it for the image chip.
         var images = paths.Where(PastedImages.IsImage).ToList();
         foreach (var image in images)
@@ -412,7 +412,7 @@ public partial class TerminalPane : UserControl
 
     /// <summary>
     /// Text as a terminal paste. Claude Code and Codex both turn a pasted image path into an
-    /// attachment, where the same path typed stays text (docs/SCREENSHOT.md, P0).
+    /// attachment, where the same path typed stays text.
     /// </summary>
     public static string Pasted(string text) => $"\x1b[200~{text}\x1b[201~";
 
@@ -665,8 +665,8 @@ public partial class TerminalPane : UserControl
     private DateTime _askedAt;
 
     /// <summary>
-    /// A Codex pane's status from its transcript (docs/SETUP.md, "Codex status from the
-    /// transcript"): working and done are exact there. MainWindow calls it whenever the
+    /// A Codex pane's status from its transcript:
+    /// working and done are exact there. MainWindow calls it whenever the
     /// transcript changes; at is its last line's time.
     /// </summary>
     public void ShowTurn(TurnState turn, DateTime at)

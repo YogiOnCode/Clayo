@@ -4,7 +4,7 @@ namespace CcxShell.Core;
 /// Compact is the small pill the island shows by itself while a session works: only the mascot
 /// and a status dot, and click-through, so it never stands between you and the tabs under it.
 /// Drop is the "Drop here" target a file drag brings out. Pick asks which session a screenshot
-/// is for (docs/SCREENSHOT.md). Listen is the microphone being open, or what it heard being
+/// is for. Listen is the microphone being open, or what it heard being
 /// turned into text (src/Clayo/Voice).
 /// </summary>
 public enum IslandState { Hidden, Compact, Peek, Notify, Drop, Pick, Listen }

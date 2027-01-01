@@ -63,7 +63,7 @@
         </StackPanel>
       </Grid>
 
-      <!-- "Send screenshot to…": which session the image is for (docs/SCREENSHOT.md). One
+      <!-- "Send screenshot to…": which session the image is for. One
            row per open session, then New session; built in code (BuildPickRows). -->
       <StackPanel x:Name="PickBody" Margin="10,0,10,12" Visibility="Collapsed" />
     </StackPanel>

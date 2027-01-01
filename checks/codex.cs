@@ -53,7 +53,7 @@ try
         User("2026-10-02T15:38:54.320Z", "hai are you ready"),
         Event("2026-10-02T15:40:01.565Z", "task_complete"));
 
-    // Resumed later: the file grew, its time stayed old (docs/SETUP.md, "Recency").
+    // Resumed later: the file grew, its time stayed old.
     var resumed = Write($"rollout-2026-10-02T17-44-37-{b}.jsonl",
         Meta(b, @"C:\Users\you", "2026-10-02T15:44:37.570Z"),
         Context("2026-10-02T15:44:45.990Z", @"C:\Users\you"),
@@ -121,8 +121,7 @@ try
     File.AppendAllText(resumed, """{"timestamp":"2026-10-02T18:00:00.000Z","type":"event_ms""");
     Check("half-written last line ignored", store.Scan().First(s => s.SessionId == b).LastActivity, Local("2026-10-02T17:00:05.000Z"));
 
-    // Binding a pane Clayo started to the transcript Codex then writes (docs/SETUP.md,
-    // "Finding a new Codex session").
+    // Binding a pane Clayo started to the transcript Codex then writes.
     var all = store.Scan();
     var none = new HashSet<string>();
     Check("started: from session_meta", rows[a].Started, Local("2026-10-02T15:38:24.825Z"));

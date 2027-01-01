@@ -23,7 +23,7 @@ public sealed record Strip(string? Model, GitStatus? Git, Meter? Context, string
 
 /// <summary>
 /// Turns what a session's status line was handed (StatusStore) and its folder's git state
-/// (GitInfo) into the strip's text, as design/settings/settings-prototype.html words it.
+/// (GitInfo) into the strip's text.
 /// Which theme draws it (StatusTheme) is the view's business.
 /// </summary>
 public static class StatusStrip
@@ -37,7 +37,7 @@ public static class StatusStrip
     {
         if (status is null || !settings.StatusHeader) return null;
 
-        // With the footer off the account's limits ride in the header instead (D5).
+        // With the footer off the account's limits ride in the header instead.
         bool limitsHere = !settings.StatusFooter;
         var strip = new Strip(
             settings.StatusModel && status.Model is { } m ? ModelName(m) : null,
@@ -141,7 +141,7 @@ public static class StatusStrip
 
 /// <summary>
 /// Whether an agent's limit has just passed 90%, so Clayo offers to continue in the other
-/// agent once per window, before the limit stops you (docs/HANDOFF.md, H4). Not when only one
+/// agent once per window, before the limit stops you. Not when only one
 /// agent is in use, and not when the offer is switched off in Settings.
 /// </summary>
 public sealed class OfferWatch

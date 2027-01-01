@@ -3,16 +3,16 @@ using System.Text.Json;
 
 namespace CcxShell.Core;
 
-/// <summary>How the status strip and footer draw their numbers (design/settings, D6: these four of its six).</summary>
+/// <summary>How the status strip and footer draw their numbers.</summary>
 public enum StatusTheme { Numbers, Bars, Rings, Chips }
 
-/// <summary>Which agent New session starts when both are in use (the setup window, docs/SETUP.md).</summary>
+/// <summary>Which agent New session starts when both are in use (the setup window).</summary>
 public enum NewSessionAgent { Claude, Codex, Ask }
 
 /// <summary>
 /// What you chose in Settings, kept in %LOCALAPPDATA%\Clayo\settings.json. Start at login is
-/// not here: it lives in the Run key (LoginStartup). The rest is what the setup window chose
-/// (docs/SETUP.md); until SetupDone, setup shows before the window. Voice is dictation
+/// not here: it lives in the Run key (LoginStartup). The rest is what the setup window chose;
+/// until SetupDone, setup shows before the window. Voice is dictation
 /// (src/Clayo/Voice): off until you turn it on, as it needs a 640 MB model downloaded once.
 /// </summary>
 public sealed record ClayoSettings(
@@ -51,9 +51,9 @@ public sealed record ClayoSettings(
     bool OfferOtherAgent = true)
 {
     /// <summary>
-    /// Ask before (docs/PERMISSIONS.md, docs/SECURITY.md): AskGroupsOn lists the groups you
+    /// Ask before: AskGroupsOn lists the groups you
     /// turned on and AskOff the rules you unticked, comma separated, so a group added later
-    /// arrives off and a rule added later arrives ticked (D4). A string keeps the record comparable.
+    /// arrives off and a rule added later arrives ticked. A string keeps the record comparable.
     /// </summary>
     public bool IsGroupOff(string id) => !AskGroupsOn.Split(',').Contains(id);
 

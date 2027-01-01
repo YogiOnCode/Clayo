@@ -6,7 +6,7 @@ namespace CcxShell.Core;
 
 /// <summary>
 /// What another agent needs to pick a session up: the goal, what was said, what was done,
-/// where it stopped (docs/HANDOFF.md, H1a). Written from the transcript with no model, so the
+/// where it stopped. Written from the transcript with no model, so the
 /// same transcript always gives the same note and nothing is sent anywhere.
 ///
 /// Both transcript formats are undocumented and change, so a line this does not know is
@@ -291,7 +291,7 @@ public sealed class HandoffNote
             _ => $"- {e.Text}\n"
         }).ToList();
 
-        // D4: the oldest of the conversation goes first.
+        // The oldest of the conversation goes first.
         int room = MaxChars - head.Length - tail.Length, used = said.Sum(s => s.Length), cut = 0;
         while (used > room && cut < said.Count) used -= said[cut++].Length;
 

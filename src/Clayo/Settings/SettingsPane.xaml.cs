@@ -14,7 +14,7 @@ using CcxShell.Core;
 namespace CcxShell;
 
 /// <summary>
-/// Clayo's settings, in the terminal side's place (design/settings/settings-prototype.html).
+/// Clayo's settings, in the terminal side's place.
 /// MainWindow shows and hides it; the sessions keep running behind it.
 /// </summary>
 public partial class SettingsPane : UserControl
@@ -335,7 +335,7 @@ public partial class SettingsPane : UserControl
 
     private void Update_Click(object sender, RoutedEventArgs e) => UpdateRequested?.Invoke();
 
-    // The sign-in public links use (P7, docs/GITHUB-SIGNIN.md). Disconnect deletes it here and
+    // The sign-in public links use. Disconnect deletes it here and
     // opens GitHub to revoke it. Links already made keep working.
     private void ShowGitHub()
     {
@@ -383,7 +383,7 @@ public partial class SettingsPane : UserControl
     }
 
     // ---------------------------------------------------------------- Security
-    // A card per kind of action (docs/SECURITY.md, "The page"). Ticks and switches save at once, like the others.
+    // A card per kind of action. Ticks and switches save at once, like the others.
 
     private readonly List<(AskGroup Group, Border Head, CheckBox Switch, TextBlock State, Button Chevron, Border Body)> _askCards = [];
     private readonly List<(AskGroup Group, AskRule Rule, CheckBox Tick, TextBlock Line, Border Claude, Border Codex)> _askRows = [];
@@ -629,7 +629,7 @@ public partial class SettingsPane : UserControl
     }
 
     /// <summary>
-    /// Your own rules (D7, D8), read each time the page shows and after a tick, for the notes.
+    /// Your own rules, read each time the page shows and after a tick, for the notes.
     /// Never written: Open file is the one way to them.
     /// </summary>
     private void ShowOwnRules()

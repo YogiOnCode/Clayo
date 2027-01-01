@@ -3,20 +3,20 @@ using System.IO;
 namespace CcxShell.Core;
 
 /// <summary>
-/// One row of Settings › Security (docs/PERMISSIONS.md, "The list"): what Claude is given as
+/// One row of Settings › Security: what Claude is given as
 /// ask rules, and the command prefixes Codex is given as prompt rules.
 /// </summary>
 public sealed record AskRule(string Id, string Label, string Line, string[] Claude, string[][] Codex);
 
 /// <summary>
-/// One kind of action, a card on Settings › Security (docs/SECURITY.md): its rules under a
+/// One kind of action, a card on Settings › Security: its rules under a
 /// switch of its own. Icon is the card's Segoe Fluent glyph.
 /// </summary>
 public sealed record AskGroup(string Id, string Title, string Line, string Icon, AskRule[] Rules);
 
 /// <summary>
 /// Ask before publishing: the rules Clayo hands its sessions so they stop and ask before they
-/// push, tag, release, merge or change the repo on GitHub. Clayo's own files only (D1).
+/// push, tag, release, merge or change the repo on GitHub. Clayo's own files only.
 /// </summary>
 public static class AskRules
 {
@@ -39,7 +39,7 @@ public static class AskRules
                 ["gh secret*"], [["gh", "secret"]]),
             new("workflows", "Workflows", "gh workflow: running or turning one on or off",
                 ["gh workflow*"], [["gh", "workflow"]]),
-            // Codex matches prefixes only, so it can't tell a gh api read from a write (D6).
+            // Codex matches prefixes only, so it can't tell a gh api read from a write.
             new("api", "Other GitHub changes", "gh api calls that write",
                 ["gh api *-X*", "gh api *--method*", "gh api *-f *", "gh api *-F *", "gh api *--field*",
                  "gh api *--raw-field*", "gh api *--input*"],
@@ -61,7 +61,7 @@ public static class AskRules
 
     /// <summary>
     /// What clayo.rules holds, or null when it should not exist: Codex is off for this, the
-    /// switch is off, or every rule is unticked (D9).
+    /// switch is off, or every rule is unticked.
     /// </summary>
     public static string? CodexRules(ClayoSettings s)
     {

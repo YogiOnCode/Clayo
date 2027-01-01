@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Background="{StaticResource TerminalBg}">
 
-  <!-- design/settings/settings-prototype.html, #view=settings. It takes the terminal side's
+  <!-- Settings. It takes the terminal side's
        place, header included, and leaves the sidebar where it is. -->
 
   <UserControl.Resources>
@@ -485,7 +485,7 @@
             </Border>
           </StackPanel>
 
-          <!-- Security: one card per kind of action (docs/SECURITY.md, "The page"). The cards and
+          <!-- Security: one card per kind of action. The cards and
                your own rules are filled in code. -->
           <StackPanel x:Name="PageSecurity" Visibility="Collapsed">
             <!-- No long line here to widen the page, so this does: full width, capped by MaxWidth above. -->
@@ -557,7 +557,7 @@
             </Border>
           </StackPanel>
 
-          <!-- Island: the screenshot picker (docs/SCREENSHOT.md). -->
+          <!-- Island: the screenshot picker. -->
           <StackPanel x:Name="PageIsland" Visibility="Collapsed">
             <TextBlock Style="{StaticResource PageTitle}" Text="Island" />
             <TextBlock Style="{StaticResource PageIntro}"
@@ -595,7 +595,7 @@
                     </StackPanel>
                   </DockPanel>
                 </Border>
-                <!-- docs/HANDOFF.md, H4. -->
+                <!-- Near a limit: the offer to continue in the other agent. -->
                 <Border Background="Transparent" Cursor="Hand"
                         BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0"
                         Tag="{Binding ElementName=OfferSwitch}" MouseLeftButtonUp="SwitchRow_Click">
@@ -615,7 +615,7 @@
             </Border>
           </StackPanel>
 
-          <!-- Pages: the look of the pages agents make (docs/PAGES.md, D21). -->
+          <!-- Pages: the look of the pages agents make. -->
           <StackPanel x:Name="PagePages" Visibility="Collapsed">
             <TextBlock Style="{StaticResource PageTitle}" Text="Pages" />
             <TextBlock Style="{StaticResource PageIntro}"
@@ -625,7 +625,7 @@
             <!-- Filled from PageTheme.All: each card shows the theme light and dark. -->
             <WrapPanel x:Name="PageThemeCards" AutomationProperties.Name="Page theme" />
 
-            <!-- Public links (P7): the Clayo Pages sign-in, to disconnect. -->
+            <!-- Public links: the Clayo Pages sign-in, to disconnect. -->
             <TextBlock Style="{StaticResource GroupLabel}" Text="Public links" />
             <Border BorderBrush="{StaticResource Hairline}" BorderThickness="1" CornerRadius="8"
                     Background="{StaticResource SurfaceBg}">
@@ -699,7 +699,7 @@
       </ScrollViewer>
     </Grid>
 
-    <!-- Turning Codex on reaches outside Clayo, so it asks once (D9). Esc is Cancel (CancelConfirm). -->
+    <!-- Turning Codex on reaches outside Clayo, so it asks once. Esc is Cancel (CancelConfirm). -->
     <Grid x:Name="CodexConfirm" Grid.RowSpan="2" Background="#DB0A0C0F" Visibility="Collapsed">
       <Border Width="420" Background="{StaticResource SurfaceBg}" BorderBrush="#323A46" BorderThickness="1"
               CornerRadius="10" Padding="24,22,24,18" HorizontalAlignment="Center" VerticalAlignment="Center"

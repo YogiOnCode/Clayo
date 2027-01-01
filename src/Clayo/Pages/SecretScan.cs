@@ -6,7 +6,7 @@ namespace CcxShell.Core;
 public sealed record SecretFinding(int Line, string What);
 
 /// <summary>
-/// What D16 looks for before a page leaves the PC: secrets, local paths and internal hosts.
+/// What is looked for before a page leaves the PC: secrets, local paths and internal hosts.
 /// It warns; the user decides. Images can't be read, so the confirm says so. No WPF.
 /// </summary>
 public static partial class SecretScan

@@ -9,6 +9,7 @@ using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using CcxShell.Core;
 using CcxShell.UI;
+using static CcxShell.Core.User32;
 
 namespace CcxShell;
 
@@ -50,8 +51,8 @@ public partial class IslandWindow : Window
     // and four times a second elsewhere with nothing showing.
     private static readonly TimeSpan PollNear = TimeSpan.FromMilliseconds(50), PollFar = TimeSpan.FromMilliseconds(250);
 
-    // The screenshot picker (docs/SCREENSHOT.md). Ctrl+Alt+S is registered while the setting is
-    // on; 1, 2, 3, N and Esc only while the picker shows (D7), since the island never has focus.
+    // The screenshot picker. Ctrl+Alt+S is registered while the setting is
+    // on; 1, 2, 3, N and Esc only while the picker shows, since the island never has focus.
     private const int ShotKey = 1, VoiceKey = 2, VoiceEsc = 3, PickKeys = 10;
     private static readonly uint[] PickVks = [0x31, 0x32, 0x33, 0x4E, 0x1B];   // 1 2 3 N Esc
     private bool _shotKey, _pickKeys, _offering, _pickAsked;
@@ -629,7 +630,7 @@ public partial class IslandWindow : Window
 
     /// <summary>
     /// Follows the screenshot settings: Ctrl+Alt+S on or off, and listening to the clipboard
-    /// for the automatic offer (D1, D2). Called at start, on every change, and with both off
+    /// for the automatic offer. Called at start, on every change, and with both off
     /// on close.
     /// </summary>
     private void ApplyShots(ClayoSettings s)
@@ -946,21 +947,6 @@ public partial class IslandWindow : Window
     // ---------------------------------------------------------------- interop
 
     [StructLayout(LayoutKind.Sequential)]
-    private struct POINT { public int X, Y; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct RECT { public int Left, Top, Right, Bottom; }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct MONITORINFO
-    {
-        public int cbSize;
-        public RECT rcMonitor;
-        public RECT rcWork;
-        public int dwFlags;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
     private struct GUITHREADINFO
     {
         public int cbSize;
@@ -986,12 +972,6 @@ public partial class IslandWindow : Window
 
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT point);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr MonitorFromPoint(POINT point, int flags);
-
-    [DllImport("user32.dll")]
-    private static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
 
     [DllImport("shcore.dll")]
     private static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
@@ -1026,20 +1006,7 @@ public partial class IslandWindow : Window
     private static extern bool IsIconic(IntPtr hwnd);
 
     [DllImport("user32.dll")]
-    private static extern bool GetWindowRect(IntPtr hwnd, out RECT rect);
-
-    [DllImport("user32.dll")]
     private static extern IntPtr MonitorFromWindow(IntPtr hwnd, int flags);
-
-    [DllImport("user32.dll")]
-    private static extern int GetWindowLong(IntPtr hwnd, int index);
-
-    [DllImport("user32.dll")]
-    private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
-
-    [DllImport("user32.dll")]
-    private static extern bool SetWindowPos(
-        IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
 
     private const int WM_HOTKEY = 0x0312;
     private const int WM_CLIPBOARDUPDATE = 0x031D;
@@ -1061,12 +1028,4 @@ public partial class IslandWindow : Window
     private const int QUNS_RUNNING_D3D_FULL_SCREEN = 3;
     private const int QUNS_PRESENTATION_MODE = 4;
     private const int QUNS_QUIET_TIME = 6;
-
-    private const int GWL_EXSTYLE = -20;
-    private const int WS_EX_TRANSPARENT = 0x00000020;
-    private const int WS_EX_TOOLWINDOW = 0x00000080;
-    private const int WS_EX_NOACTIVATE = 0x08000000;
-
-    private const uint SWP_NOZORDER = 0x0004;
-    private const uint SWP_NOACTIVATE = 0x0010;
 }

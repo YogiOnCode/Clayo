@@ -13,7 +13,7 @@ namespace CcxShell.Core;
 /// outside Clayo, or before this existed, read as ordinary top-level sessions.
 ///
 /// A link is a branch (a real copy, the same agent) or a handoff (a new session in the other
-/// agent that was given a note of this one, docs/HANDOFF.md). A file from before handoffs
+/// agent that was given a note of this one). A file from before handoffs
 /// holds the parent's id alone, and reads as branches.
 ///
 /// Same home as the names file: %LOCALAPPDATA%\Clayo, never ~/.claude/projects.

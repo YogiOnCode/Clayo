@@ -11,7 +11,7 @@ namespace CcxShell.Core;
 public sealed record DeviceCode(string Device, string User, string Uri, int Interval, DateTime Until);
 
 /// <summary>
-/// Clayo's own GitHub token, from the Clayo Pages app (docs/GITHUB-SIGNIN.md): gists only. The
+/// Clayo's own GitHub token, from the Clayo Pages app: gists only. The
 /// access token lasts 8 hours; the refresh token renews it for 6 months.
 /// </summary>
 public sealed record GitHubToken(string Access, DateTime AccessUntil, string Refresh, DateTime RefreshUntil)
@@ -94,7 +94,7 @@ public static class GitHubSignIn
         {
             case null:
                 if (Text(a, "access_token") is not { } access) return new(null, interval, "no_token");
-                // The app's tokens expire (docs/GITHUB-SIGNIN.md); 8 hours is GitHub's lifetime for them.
+                // The app's tokens expire; 8 hours is GitHub's lifetime for them.
                 return new(new GitHubToken(access, now.AddSeconds(Number(a, "expires_in") ?? 28800),
                     Text(a, "refresh_token") ?? "", now.AddSeconds(Number(a, "refresh_token_expires_in") ?? 0)), interval, null);
             case "authorization_pending": return new(null, interval, null);

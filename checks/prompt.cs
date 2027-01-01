@@ -110,7 +110,7 @@ Check("codex: answered, the next line is working",
 Check("codex: answered, a finished turn is done",
     TerminalPane.FromTurn(PaneStatus.NeedsInput, TurnState.Done, asked.AddSeconds(9), asked, answered: true), PaneStatus.Done);
 
-// /page: the line you send becomes the page prompt (docs/PAGES.md, P4). Only /page at the very
+// /page: the line you send becomes the page prompt. Only /page at the very
 // start of the line; everything else reaches the agent as typed.
 void Same(string name, object? got, object? want)
 {
@@ -132,7 +132,7 @@ Same("with a page open, the prompt names it",
 Same("the open page goes on the end of the line, by its twin", PagePrompt.OpenNote(@"C:\proj\.clayo\pages\a.html"), " (page open: .clayo/pages/a.md)");
 Same("  none open: nothing", PagePrompt.OpenNote(null), "");
 
-// The open page's twin is named on the first prompt after it opens or changes (P9), not on every one.
+// The open page's twin is named on the first prompt after it opens or changes, not on every one.
 {
     const string Open = @"C:\proj\.clayo\pages\a.html";
     const string Note = " (page open: .clayo/pages/a.md)";

@@ -263,7 +263,7 @@
               HorizontalAlignment="Left" Margin="0,0,0,12"
               Visibility="Collapsed"
               Click="Update_Click" />
-      <!-- Near a limit: continue the working session in the other agent (docs/HANDOFF.md, H4). -->
+      <!-- Near a limit: continue the working session in the other agent. -->
       <Button x:Name="OfferButton" Tag="&#xE8AB;"
               Style="{StaticResource GhostButton}"
               HorizontalAlignment="Left" Margin="0,0,0,12"
@@ -275,7 +275,7 @@
           </ContextMenu>
         </Button.ContextMenu>
       </Button>
-      <!-- Every page from every session: opens the Pages view (docs/PAGES.md, P5). -->
+      <!-- Every page from every session: opens the Pages view. -->
       <Button x:Name="PagesButton"
               Style="{StaticResource QuietButton}"
               BorderThickness="0" Padding="7,5" Margin="-7,0,0,10"
