@@ -1,8 +1,8 @@
-# Voice input downloads its speech model from a repository that is not ours (VoiceModel.Source).
-# If that repository, or the commit Clayo names in it, goes away or changes, Settings › Voice
+# Voice input downloads its speech models from repositories that are not ours (VoiceModel.Accurate,
+# CompactModel.Source). If one of them, or the commit Clayo names in it, goes away or changes, Settings › Voice
 # can no longer download the model, and nothing else here would notice. So once a week the real
-# download runs, with the hashes checked and the model loaded once (checks/online/voice-model.cs).
-# A red run means: point VoiceModel at a new source, or host the files ourselves.
+# download runs, with the hashes checked and both models loaded once (checks/online/voice-model.cs).
+# A red run means: point that model at a new source, or host the files ourselves.
 name: Voice model
 
 on:
@@ -13,6 +13,9 @@ on:
   pull_request:
     paths:
       - src/Clayo/Voice/VoiceModel.cs
+      - src/Clayo/Voice/CompactModel.cs
+      - src/Clayo/Voice/CompactEngine.cs
+      - native/tinyasr/**
       - checks/online/voice-model.cs
       - .github/workflows/voice-model.yml
 
@@ -26,7 +29,7 @@ concurrency:
 jobs:
   download:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       # Actions are pinned to a commit, as a tag can be moved to other code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -43,6 +46,17 @@ jobs:
           key: nuget-${{ runner.os }}-${{ hashFiles('src/**/*.csproj', 'checks/*.cs') }}
           restore-keys: nuget-${{ runner.os }}-
 
-      - name: Download the model and load it
+      # Builds the Compact speech model's program (native/tinyasr).
+      - name: Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+
+      - name: Build the Compact model's program
+        working-directory: native/tinyasr
+        run: cargo build --release --locked
+
+      - name: Download the models and load them
         working-directory: checks/online
         run: dotnet run -c Release voice-model.cs

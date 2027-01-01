@@ -532,7 +532,13 @@
                      AllowsTransparency="True" PopupAnimation="Fade" StaysOpen="False">
                 <Border Background="{StaticResource RaisedBg}" BorderBrush="{StaticResource Hairline}"
                         BorderThickness="1" CornerRadius="5" Padding="3" Margin="0,3,0,0">
-                  <StackPanel IsItemsHost="True" />
+                  <!-- The speech languages are many; the other pickers never get this tall. -->
+                  <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer.Resources>
+                      <Style TargetType="ScrollBar" BasedOn="{StaticResource ThinScrollBar}" />
+                    </ScrollViewer.Resources>
+                    <StackPanel IsItemsHost="True" />
+                  </ScrollViewer>
                 </Border>
               </Popup>
             </Grid>

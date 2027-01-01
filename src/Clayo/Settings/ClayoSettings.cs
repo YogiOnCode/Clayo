@@ -13,7 +13,8 @@ public enum NewSessionAgent { Claude, Codex, Ask }
 /// What you chose in Settings, kept in %LOCALAPPDATA%\Clayo\settings.json. Start at login is
 /// not here: it lives in the Run key (LoginStartup). The rest is what the setup window chose;
 /// until SetupDone, setup shows before the window. Voice is dictation
-/// (src/Clayo/Voice): off until you turn it on, as it needs a 640 MB model downloaded once.
+/// (src/Clayo/Voice): off until you turn it on, as it needs a model downloaded once.
+/// VoiceLanguage is the Compact model's; null is Windows' own.
 /// </summary>
 public sealed record ClayoSettings(
     bool StatusHeader = true,
@@ -48,6 +49,8 @@ public sealed record ClayoSettings(
     bool PagesShared = false,
     bool Voice = false,
     bool VoiceHotkey = true,
+    VoiceModelKind VoiceModel = VoiceModelKind.Accurate,
+    string? VoiceLanguage = null,
     bool OfferOtherAgent = true)
 {
     /// <summary>
@@ -150,6 +153,8 @@ public sealed record ClayoSettings(
             B("pagesShared", d.PagesShared),
             B("voice", d.Voice),
             B("voiceHotkey", d.VoiceHotkey),
+            E("voiceModel", d.VoiceModel),
+            S("voiceLanguage"),
             B("offerOtherAgent", d.OfferOtherAgent));
     }
 
@@ -201,6 +206,8 @@ public sealed record ClayoSettings(
                 w.WriteBoolean("pagesShared", PagesShared);
                 w.WriteBoolean("voice", Voice);
                 w.WriteBoolean("voiceHotkey", VoiceHotkey);
+                w.WriteString("voiceModel", VoiceModel.ToString().ToLowerInvariant());
+                if (VoiceLanguage is not null) w.WriteString("voiceLanguage", VoiceLanguage);
                 w.WriteBoolean("offerOtherAgent", OfferOtherAgent);
                 w.WriteEndObject();
             }

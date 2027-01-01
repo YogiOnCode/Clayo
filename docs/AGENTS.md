@@ -152,8 +152,8 @@ Codex.
 Speak a prompt instead of typing it. Works with Claude Code and Codex, and your speech is
 turned into text on your PC: nothing you say is sent anywhere or kept.
 
-- **Turn it on.** **Settings › Voice › Voice input**, then **Download** the speech model
-  (640 MB, once). You can close Settings while it downloads; a download you cancel carries on
+- **Turn it on.** **Settings › Voice › Voice input**, then pick a
+  speech model and **Download** it once. You can close Settings while it downloads; a download you cancel carries on
   from where it stopped.
 - **In a session.** Press the microphone in the pane's header, speak, press it again. The
   text lands in the prompt, not sent: read it, fix it, press Enter.
@@ -165,14 +165,20 @@ turned into text on your PC: nothing you say is sent anywhere or kept.
   it, so when you stop only the last one is left to do.
 - **Esc** while listening cancels: nothing more is typed. Listening stops by itself after
   two minutes.
-- **Languages.** The model (Parakeet TDT 0.6B v3) knows 25 European languages and picks
-  the one you speak.
-- **Memory.** The model is loaded when you first speak (a few seconds) and uses about
-  770 MB while loaded. Ten minutes after you last used voice it leaves memory again.
+- **Two models.** Switch any time; each is downloaded once.
+
+  | | Accurate | Compact |
+  | --- | --- | --- |
+  | Model | Parakeet TDT 0.6B v3 | TinyASR |
+  | Download | 640 MB | About 35 MB per language group |
+  | Memory while loaded | About 770 MB | About 120 MB |
+  | Languages | 25 European, detected | Over 70, you pick one |
+
+- **Memory.** The model is loaded when you first speak. Ten minutes after you last used voice it leaves memory again.
 - **Checked every time.** The model is checked against the SHA-256 built into Clayo when it is
   downloaded and again each time it is loaded. A file that was changed is deleted, not used,
   and Settings › Voice offers the download again.
-- **Remove it.** **Settings › Voice › Remove** deletes the model from
+- **Remove it.** **Settings › Voice › Remove** deletes the picked model from
   `%LOCALAPPDATA%\Clayo\models`.
 
 ## What Clayo reads

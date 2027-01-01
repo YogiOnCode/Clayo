@@ -1,25 +1,23 @@
 namespace CcxShell.Core;
 
 /// <summary>
-/// The speech model's download as Settings › Voice shows it. It runs on with Settings closed,
+/// The picked speech model's download as Settings › Voice shows it. It runs on with Settings closed,
 /// so it lives with the window, not the page. Made and called on the UI thread; Changed is
 /// raised there (post is how: Dispatcher.BeginInvoke).
 /// </summary>
-public sealed class VoiceSetup(string dir, Action<Action> post)
+public sealed class VoiceSetup(VoicePack pack, Action<Action> post)
 {
     private CancellationTokenSource? _cancel;
     private int _percent = -1;
 
-    public string Dir => dir;
-
-    public bool Ready => VoiceModel.IsReady(dir);
+    public bool Ready => VoiceModel.IsReady(pack.Dir, pack.Files);
 
     public bool Downloading => _cancel is not null;
 
     /// <summary>Bytes on disk so far, while downloading.</summary>
     public long Done { get; private set; }
 
-    public long Total { get; } = VoiceModel.TotalBytes(VoiceModel.Files);
+    public long Total => VoiceModel.TotalBytes(pack.Files);
 
     /// <summary>Why the last download stopped, until the next one starts. Null after a cancel.</summary>
     public string? Error { get; private set; }
@@ -27,10 +25,21 @@ public sealed class VoiceSetup(string dir, Action<Action> post)
     /// <summary>The state above changed: once per percent while downloading.</summary>
     public event Action? Changed;
 
+    /// <summary>Another model was picked. A download of the last one stops, and carries on if it is picked again.</summary>
+    public void Use(VoicePack picked)
+    {
+        if (picked == pack) return;
+        Cancel();
+        pack = picked;
+        Error = null;
+        Changed?.Invoke();
+    }
+
     public async void Start()
     {
         if (Downloading || Ready) return;
         var cancel = _cancel = new CancellationTokenSource();
+        var from = pack;
         Error = null;
         Done = 0;
         _percent = -1;
@@ -38,7 +47,7 @@ public sealed class VoiceSetup(string dir, Action<Action> post)
         try
         {
             // Off the UI thread: hashing 640 MB there would freeze the window.
-            await Task.Run(() => VoiceModel.DownloadAsync(dir, VoiceModel.FromWeb, new Counter(this, cancel), cancel.Token));
+            await Task.Run(() => VoiceModel.DownloadAsync(from.Dir, VoiceModel.FromWeb(from.Source), new Counter(this, cancel), cancel.Token, from.Files));
         }
         catch (OperationCanceledException) { }
         catch (VoiceModelException e) { Error = e.Message; }
@@ -57,7 +66,7 @@ public sealed class VoiceSetup(string dir, Action<Action> post)
     public void Remove()
     {
         if (Downloading) return;
-        VoiceModel.Remove(dir);
+        VoiceModel.Remove(pack.Dir, pack.Files);
         Error = null;
         Changed?.Invoke();
     }

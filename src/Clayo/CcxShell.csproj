@@ -33,6 +33,13 @@
     </None>
   </ItemGroup>
 
+  <!-- The Compact speech model's program, when it has been built (native/tinyasr). Without it, a
+       dev build has only the Accurate one; scripts/publish.ps1 builds it and insists on it. -->
+  <ItemGroup Condition="Exists('..\..\native\tinyasr\target\release\clayo-tinyasr.exe')">
+    <None Include="..\..\native\tinyasr\target\release\clayo-tinyasr.exe" Link="clayo-tinyasr.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\native\tinyasr\LICENSE.tinyasr" Link="LICENSE.tinyasr" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- clayo-page.exe: clayo.exe again, marked as a console program, so `clayo-page file.html`
        (Program.cs) prints and is waited for in any shell. PowerShell does not wait for a
        windowed program, nor show what it prints, and Codex runs its commands in PowerShell.
