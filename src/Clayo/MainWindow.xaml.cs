@@ -1301,8 +1301,10 @@ public partial class MainWindow : Window
     {
         // Closed mid-sentence: there is no prompt left to type into.
         if (ReferenceEquals(Voice.Target, pane)) Voice.Cancel();
-        pane.Close();
+        // Out of the window first: a WebView2 disposed while still in it is never collected, and
+        // it keeps the whole pane.
         PaneHost.Children.Remove(pane);
+        pane.Close();
         // Nothing left to jump to, so a pending note about it would only mislead.
         SessionNotice?.Invoke(pane, "", null);
         SessionWorking?.Invoke(pane, false);
