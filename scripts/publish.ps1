@@ -15,12 +15,19 @@ if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
 if (Test-Path $zip) { Remove-Item $zip -Force }
 if (Test-Path "$zip.sha256") { Remove-Item "$zip.sha256" -Force }
 
+# The Compact speech model's program, from TinyASR's source at a pinned commit (Cargo.toml).
+# From its folder, where cargo finds .cargo\config.toml.
+Push-Location (Join-Path $root 'native\tinyasr')
+try { cargo build --release --locked }
+finally { Pop-Location }
+if ($LASTEXITCODE -ne 0) { throw 'cargo build failed' }
+
 # English only: Clayo's own text is, so WPF's other languages are dead weight.
 dotnet publish $project -c Release -r win-x64 --self-contained true -p:SatelliteResourceLanguages=en -o $folder
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
 
 # The terminal pane loads Assets\ from next to the exe (TerminalPane), so both must be there.
-foreach ($need in 'clayo.exe', 'Assets\terminal.html', 'Assets\xterm\xterm.js') {
+foreach ($need in 'clayo.exe', 'clayo-tinyasr.exe', 'LICENSE.tinyasr', 'Assets\terminal.html', 'Assets\xterm\xterm.js') {
     if (-not (Test-Path (Join-Path $folder $need))) { throw "Missing from the build: $need" }
 }
 

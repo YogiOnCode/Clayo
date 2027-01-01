@@ -1,32 +1,36 @@
-using System.IO;
-using SherpaOnnx;
-
 namespace CcxShell.Core;
 
+/// <summary>A loaded speech model. One take at a time.</summary>
+internal interface IVoiceEngine : IDisposable
+{
+    string Decode(float[] samples);
+}
+
 /// <summary>
-/// Speech to text on this PC, with nothing sent anywhere: the model in VoiceModel through
-/// sherpa-onnx, on the CPU. The model is large in memory, so it is loaded at the first take and
-/// let go again once voice has not been used for a while.
+/// Speech to text on this PC, with nothing sent anywhere, by the model you picked, on the CPU. A
+/// model takes memory, so it is loaded at the first take and let go again once voice has not been
+/// used for a while.
 /// </summary>
 public sealed class VoiceTranscriber : IDisposable
 {
     /// <summary>Unused this long, the model leaves memory. The next take loads it again.</summary>
     public static readonly TimeSpan KeepFor = TimeSpan.FromMinutes(10);
 
-    private readonly string _dir;
     private readonly object _gate = new();
     private readonly Timer _idle;
-    private OfflineRecognizer? _recognizer;
+    private IVoiceEngine? _engine;
     private DateTime _usedAt;
     private bool _disposed;
 
-    public VoiceTranscriber(string dir)
+    public VoiceTranscriber(VoiceChoice model)
     {
-        _dir = dir;
+        Model = model;
         _idle = new Timer(_ => LetGo(), null, TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
     }
 
-    public bool Loaded { get { lock (_gate) return _recognizer is not null; } }
+    public VoiceChoice Model { get; private set; }
+
+    public bool Loaded { get { lock (_gate) return _engine is not null; } }
 
     /// <summary>
     /// Loads the model ahead of the first take, while you are still speaking. Failures wait
@@ -43,43 +47,40 @@ public sealed class VoiceTranscriber : IDisposable
     {
         lock (_gate)
         {
-            var text = Decode(Ready(), samples);
-            _usedAt = DateTime.UtcNow;
-            return text;
+            try
+            {
+                var text = Ready().Decode(samples);
+                _usedAt = DateTime.UtcNow;
+                return text;
+            }
+            catch (VoiceModelException)
+            {
+                // Its process is gone: the next take starts it again.
+                Drop();
+                throw;
+            }
         }
     });
 
-    private OfflineRecognizer Ready()
+    private IVoiceEngine Ready()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (_recognizer is { } loaded) return loaded;
+        if (_engine is { } loaded) return loaded;
 
-        var config = new OfflineRecognizerConfig();
-        config.FeatConfig.SampleRate = VoiceRecorder.Rate;
-        config.ModelConfig.Transducer.Encoder = Path.Combine(_dir, "encoder.int8.onnx");
-        config.ModelConfig.Transducer.Decoder = Path.Combine(_dir, "decoder.int8.onnx");
-        config.ModelConfig.Transducer.Joiner = Path.Combine(_dir, "joiner.int8.onnx");
-        config.ModelConfig.Tokens = Path.Combine(_dir, "tokens.txt");
-        config.ModelConfig.ModelType = "nemo_transducer";
-        config.ModelConfig.NumThreads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
-        config.ModelConfig.Provider = "cpu";
-        config.ModelConfig.Debug = 0;
-        config.DecodingMethod = "greedy_search";
-
-        using var verified = VoiceModel.Verify(_dir);
-        var recognizer = new OfflineRecognizer(config);
-        // The first decode sets up buffers inside onnxruntime; done here it is not felt later.
-        Decode(recognizer, new float[VoiceRecorder.Rate]);
+        int threads = Math.Clamp(Environment.ProcessorCount / 2, 1, 4);
+        var dir = Model.Pack.Dir;
+        using var verified = VoiceModel.Verify(dir, Model.Pack.Files);
+        _engine = Model.Language is { } language
+            ? new CompactEngine(dir, Model.Pack, language, threads)
+            : new AccurateEngine(dir, threads);
         _usedAt = DateTime.UtcNow;
-        return _recognizer = recognizer;
+        return _engine;
     }
 
-    private static string Decode(OfflineRecognizer recognizer, float[] samples)
+    private void Drop()
     {
-        using var stream = recognizer.CreateStream();
-        stream.AcceptWaveform(VoiceRecorder.Rate, samples);
-        recognizer.Decode(stream);
-        return stream.Result.Text;
+        _engine?.Dispose();
+        _engine = null;
     }
 
     private void LetGo()
@@ -88,9 +89,8 @@ public sealed class VoiceTranscriber : IDisposable
         if (!Monitor.TryEnter(_gate)) return;
         try
         {
-            if (_recognizer is null || DateTime.UtcNow - _usedAt < KeepFor) return;
-            _recognizer.Dispose();
-            _recognizer = null;
+            if (_engine is null || DateTime.UtcNow - _usedAt < KeepFor) return;
+            Drop();
         }
         finally { Monitor.Exit(_gate); }
     }
@@ -98,10 +98,16 @@ public sealed class VoiceTranscriber : IDisposable
     /// <summary>Lets the model go now: its files are about to be removed.</summary>
     public void Unload()
     {
+        lock (_gate) Drop();
+    }
+
+    /// <summary>Another model or language from the next take on.</summary>
+    public void Use(VoiceChoice model)
+    {
         lock (_gate)
         {
-            _recognizer?.Dispose();
-            _recognizer = null;
+            Drop();
+            Model = model;
         }
     }
 
@@ -111,8 +117,7 @@ public sealed class VoiceTranscriber : IDisposable
         lock (_gate)
         {
             _disposed = true;
-            _recognizer?.Dispose();
-            _recognizer = null;
+            Drop();
         }
     }
 }

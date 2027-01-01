@@ -33,6 +33,13 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # Builds the Compact speech model's program (native/tinyasr).
+      - name: Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.0 --profile minimal
+          rustup default 1.100.0
+
       - name: Build the zip
         shell: pwsh
         run: ./scripts/publish.ps1

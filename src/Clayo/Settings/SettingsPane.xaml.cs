@@ -42,6 +42,14 @@ public partial class SettingsPane : UserControl
             AddChoice(ReserveSteps, step, step == 0 ? "Off" : $"{step}%");
         foreach (var theme in PageTheme.All)
             PageThemeCards.Children.Add(ThemeCard(theme));
+        foreach (var kind in Enum.GetValues<VoiceModelKind>())
+        {
+            var button = new RadioButton { Style = (Style)FindResource("Segment"), GroupName = "VoiceModels", Tag = kind, Content = kind.ToString() };
+            button.Click += Voice_Click;
+            VoiceModels.Children.Add(button);
+        }
+        foreach (var language in CompactModel.Languages)
+            VoiceLanguages.Items.Add(new ComboBoxItem { Content = language.Name, Tag = language.Code });
         BuildAskCards();
         Chevron(OwnChevron);
     }
@@ -183,7 +191,17 @@ public partial class SettingsPane : UserControl
         {
             Voice = VoiceSwitch.IsChecked == true,
             VoiceHotkey = VoiceKeySwitch.IsChecked == true,
+            VoiceModel = Chosen<VoiceModelKind>(VoiceModels),
         };
+        SettingsChanged?.Invoke(_settings);
+    }
+
+    private void VoiceLanguage_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        // Also raised when ShowVoice selects it.
+        if (VoiceLanguages.SelectedItem is not ComboBoxItem { Tag: string code }
+            || code == CompactModel.Language(_settings.VoiceLanguage).Code) return;
+        _settings = _settings with { VoiceLanguage = code };
         SettingsChanged?.Invoke(_settings);
     }
 
@@ -215,6 +233,16 @@ public partial class SettingsPane : UserControl
             : _settings.VoiceHotkey && keyTaken
                 ? "Another app has Ctrl+Alt+V, so the shortcut is off. Close that app's shortcut, then switch this off and on."
                 : "From any app: the island listens, and the text goes to the session you used last. Press again to stop, Esc to cancel.";
+
+        Choose(VoiceModels, _settings.VoiceModel);
+        var language = CompactModel.Language(_settings.VoiceLanguage);
+        VoiceLanguages.SelectedItem = VoiceLanguages.Items.OfType<ComboBoxItem>().First(i => language.Code.Equals(i.Tag));
+        bool compact = _settings.VoiceModel == VoiceModelKind.Compact && CompactEngine.Available;
+        VoiceModels.Visibility = CompactEngine.Available ? Visibility.Visible : Visibility.Collapsed;
+        VoiceLanguageRow.Visibility = compact ? Visibility.Visible : Visibility.Collapsed;
+        VoiceKindText.Text = compact
+            ? "Light and quick. Over 70 languages, one at a time."
+            : "Best accuracy. Detects your language.";
 
         if (_voice is not { } voice) return;
         static long Mb(long bytes) => bytes / (1024 * 1024);

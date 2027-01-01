@@ -45,7 +45,7 @@ try
     // Voice (src/Clayo/Voice): off until you turn it on, its hotkey ready for when you do.
     Check("voice is off by default", defaults.Voice, false);
     Check("its hotkey is on by default", defaults.VoiceHotkey, true);
-    var voice = defaults with { Voice = true, VoiceHotkey = false };
+    var voice = defaults with { Voice = true, VoiceHotkey = false, VoiceModel = VoiceModelKind.Compact, VoiceLanguage = "de" };
     voice.Save(path);
     Check("voice settings load back", ClayoSettings.Load(path), voice);
 
