@@ -14,6 +14,8 @@ Open an issue before a big change so we can agree on the approach first.
    A check is a file-based app in `checks/` that prints `PASS` / `FAIL` per case and exits
    with its failure count. Add or extend one for what you change. Checks work in temp
    folders and throwaway registry keys, never your real settings.
+   The Compact speech model's program needs [Rust](https://rustup.rs). Without it Clayo builds and
+   runs with the Accurate one only. To build it: `cargo build --release` in `native/tinyasr`.
 3. **Open a pull request** to `main`. CI runs the same build and checks; it has to be green,
    and the PR needs one review. Pull requests are squash-merged.
 

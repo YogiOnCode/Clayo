@@ -668,12 +668,35 @@
                 </Border>
                 <Border BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0">
                   <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Style="{StaticResource RowIcon}" Text="&#xE9D9;" />
+                    <StackPanel x:Name="VoiceModels" DockPanel.Dock="Right" Orientation="Horizontal"
+                                Margin="20,0,0,0" VerticalAlignment="Center" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Style="{StaticResource RowTitle}" Text="Speech model" />
+                      <TextBlock x:Name="VoiceKindText" Style="{StaticResource RowText}" />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <Border x:Name="VoiceLanguageRow" BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0">
+                  <DockPanel Style="{StaticResource Row}">
+                    <TextBlock Style="{StaticResource RowIcon}" Text="&#xE774;" />
+                    <ComboBox x:Name="VoiceLanguages" DockPanel.Dock="Right" Margin="20,0,0,0" VerticalAlignment="Center"
+                              Style="{StaticResource TinyCombo}" ItemContainerStyle="{StaticResource TinyComboItem}"
+                              AutomationProperties.Name="Language you speak" SelectionChanged="VoiceLanguage_Changed" />
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Style="{StaticResource RowTitle}" Text="Language" />
+                      <TextBlock Style="{StaticResource RowText}" Text="The language you speak." />
+                    </StackPanel>
+                  </DockPanel>
+                </Border>
+                <Border BorderBrush="{StaticResource Hairline}" BorderThickness="0,1,0,0">
+                  <DockPanel Style="{StaticResource Row}">
                     <TextBlock Style="{StaticResource RowIcon}" Text="&#xE896;" />
                     <Button x:Name="VoiceModelButton" DockPanel.Dock="Right" Margin="20,0,0,0"
                             Style="{StaticResource GhostButton}" VerticalAlignment="Center"
                             Click="VoiceModel_Click" />
                     <StackPanel VerticalAlignment="Center">
-                      <TextBlock Style="{StaticResource RowTitle}" Text="Speech model" />
+                      <TextBlock Style="{StaticResource RowTitle}" Text="Download" />
                       <TextBlock x:Name="VoiceModelText" Style="{StaticResource RowText}" />
                     </StackPanel>
                   </DockPanel>

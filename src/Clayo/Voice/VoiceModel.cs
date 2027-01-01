@@ -9,35 +9,51 @@ namespace CcxShell.Core;
 /// <summary>One file of the speech model: its size and SHA-256 as published.</summary>
 public sealed record VoiceFile(string Name, long Size, string Sha256);
 
+/// <summary>A model to download: its folder's name, where it comes from, and its files.</summary>
+public sealed record VoicePack(string Name, string Source, IReadOnlyList<VoiceFile> Files)
+{
+    public string Dir => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clayo", "models", Name);
+}
+
+/// <summary>Which model turns speech into text: Accurate (Parakeet) or Compact (TinyASR).</summary>
+public enum VoiceModelKind { Accurate, Compact }
+
+/// <summary>The model to use, and for Compact the language to listen for. Accurate hears which it is.</summary>
+public sealed record VoiceChoice(VoicePack Pack, string? Language = null)
+{
+    public static VoiceChoice From(ClayoSettings settings)
+    {
+        if (settings.VoiceModel != VoiceModelKind.Compact || !CompactEngine.Available) return new(VoiceModel.Accurate);
+        var language = CompactModel.Language(settings.VoiceLanguage);
+        return new(language.Pack, language.Code);
+    }
+}
+
 /// <summary>A model file could not be fetched or was not the file expected. The message is for the user.</summary>
 public sealed class VoiceModelException(string message, Exception? inner = null) : Exception(message, inner);
 
 /// <summary>
-/// The speech model on disk: Parakeet TDT 0.6B v3 (int8), 641 MB, in
-/// %LOCALAPPDATA%\Clayo\models. Too big for the release zip, so Settings › Voice downloads it
-/// once, file by file, each checked against the hash below before it gets its real name. No WPF.
+/// The speech models on disk, in %LOCALAPPDATA%\Clayo\models. Too big for the release zip, so
+/// Settings › Voice downloads the one you pick once, file by file, each checked against the hash
+/// in its pack before it gets its real name. No WPF.
 /// </summary>
 public static class VoiceModel
 {
-    public const string Name = "parakeet-tdt-0.6b-v3-int8";
-
     /// <summary>
+    /// The Accurate model: Parakeet TDT 0.6B v3 (int8), 641 MB. The Compact one is CompactModel.
     /// The plain files, not the release's .tar.bz2: .NET reads no bzip2. At one commit of the
     /// repository rather than its main branch, so what is fetched cannot change under the
     /// hashes below.
     /// </summary>
-    public const string Source = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/ed5d745623472f97cfc2e6c2916ee248798fc5a8/";
-
-    public static readonly IReadOnlyList<VoiceFile> Files =
+    public static readonly VoicePack Accurate = new("parakeet-tdt-0.6b-v3-int8",
+        "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8/resolve/ed5d745623472f97cfc2e6c2916ee248798fc5a8/",
     [
         new("tokens.txt", 93_939, "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d"),
         new("joiner.int8.onnx", 6_355_277, "cbd02f3696e9944970111fb439d9c3fd365a80374565f13f2b9c7007d253fc98"),
         new("decoder.int8.onnx", 11_845_274, "0222a86147299d4dee90edf95b6d13827edb42ad8b7c9cf0b2582f030937c0b5"),
         new("encoder.int8.onnx", 652_282_294, "1afbe69c1ffdabee94755f42e4daf1d93549131a3da11356bda84fcef0f2c479"),
-    ];
-
-    public static string DefaultDir => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Clayo", "models", Name);
+    ]);
 
     /// <summary>A download that receives nothing for this long has stalled.</summary>
     public static TimeSpan QuietFor { get; set; } = TimeSpan.FromSeconds(45);
@@ -48,8 +64,8 @@ public static class VoiceModel
     /// Every file is there at its full size. Quick, for the buttons: what is in the files is
     /// checked by Verify, each time the model is loaded.
     /// </summary>
-    public static bool IsReady(string dir, IEnumerable<VoiceFile>? files = null) =>
-        (files ?? Files).All(f => Have(dir, f));
+    public static bool IsReady(string dir, IEnumerable<VoiceFile> files) =>
+        files.All(f => Have(dir, f));
 
     private static bool Have(string dir, VoiceFile f)
     {
@@ -69,9 +85,8 @@ public static class VoiceModel
     /// connection is carried on from. progress gets the bytes on disk so far, of all files.
     /// </summary>
     public static async Task DownloadAsync(string dir, Opener open, IProgress<long>? progress, CancellationToken cancel,
-        IReadOnlyList<VoiceFile>? files = null)
+        IReadOnlyList<VoiceFile> files)
     {
-        files ??= Files;
         try
         {
             Directory.CreateDirectory(dir);
@@ -149,13 +164,13 @@ public static class VoiceModel
     /// second for the 641 MB. A file that is not the one downloaded is deleted, so the model is
     /// no longer ready and Settings › Voice offers the download again.
     /// </summary>
-    public static IDisposable Verify(string dir, IEnumerable<VoiceFile>? files = null)
+    public static IDisposable Verify(string dir, IEnumerable<VoiceFile> files)
     {
         var held = new Held();
         string? bad = null;
         try
         {
-            foreach (var file in files ?? Files)
+            foreach (var file in files)
             {
                 bad = Path.Combine(dir, file.Name);
                 var stream = new FileStream(bad, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
@@ -186,9 +201,9 @@ public static class VoiceModel
     }
 
     /// <summary>Deletes the model's files, half-downloaded ones included. Best effort.</summary>
-    public static void Remove(string dir, IEnumerable<VoiceFile>? files = null)
+    public static void Remove(string dir, IEnumerable<VoiceFile> files)
     {
-        foreach (var file in files ?? Files)
+        foreach (var file in files)
             foreach (var path in new[] { Path.Combine(dir, file.Name), Path.Combine(dir, file.Name + ".part") })
                 try { File.Delete(path); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
@@ -198,10 +213,10 @@ public static class VoiceModel
     // silent is the caller's cancel, or the read failing.
     private static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
 
-    /// <summary>The real opener: the file from Source, resumed with a Range request when some of it is here.</summary>
-    public static async Task<(Stream Body, long From)> FromWeb(VoiceFile file, long from, CancellationToken cancel)
+    /// <summary>The real opener: a file from that address, resumed with a Range request when some of it is here.</summary>
+    public static Opener FromWeb(string source) => async (file, from, cancel) =>
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, Source + file.Name);
+        using var request = new HttpRequestMessage(HttpMethod.Get, source + file.Name);
         if (from > 0) request.Headers.Range = new RangeHeaderValue(from, null);
         var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancel);
         try
@@ -214,5 +229,5 @@ public static class VoiceModel
             response.Dispose();
             throw;
         }
-    }
+    };
 }

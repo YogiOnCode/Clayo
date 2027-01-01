@@ -29,10 +29,10 @@ public sealed class VoiceInput : IDisposable
     private int _from;
     private bool _typed;
 
-    public VoiceInput(string modelDir, Action<Action> post)
+    public VoiceInput(VoiceChoice model, Action<Action> post)
     {
         _post = post;
-        _transcriber = new VoiceTranscriber(modelDir);
+        _transcriber = new VoiceTranscriber(model);
         _limit = new Timer(_ => _post(() => Act(_flow.Tick(_clock.ElapsedMilliseconds))));
     }
 
@@ -86,6 +86,14 @@ public sealed class VoiceInput : IDisposable
 
     /// <summary>Lets the model out of memory: its files are about to be removed.</summary>
     public void Unload() => _transcriber.Unload();
+
+    /// <summary>Another model or language was picked. A take being spoken is dropped.</summary>
+    public void Use(VoiceChoice model)
+    {
+        if (model == _transcriber.Model) return;
+        Cancel();
+        _transcriber.Use(model);
+    }
 
     private void Act(VoiceStep step)
     {

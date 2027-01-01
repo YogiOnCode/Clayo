@@ -230,7 +230,7 @@ nothing about you.
   there. The one file it can add is `~/.codex/rules/clayo.rules`, only while **Also apply to
   Codex** is on.
 - **What it goes online for.** Asking GitHub for the latest release, at start and every 12
-  hours (you can switch it off). The speech model, once, when you press **Download**. Any
+  hours (you can switch it off). The speech model you pick, once, when you press **Download**. Any
   library a page links to, when you view, save or share it. A page itself goes online only when you
   create a public link for it.
 - **Where it keeps its files.** Listed in
@@ -238,4 +238,5 @@ nothing about you.
 
 MIT licensed, see [LICENSE](LICENSE). Bundles [xterm.js](https://github.com/xtermjs/xterm.js)
 and its fit and WebGL addons (MIT, see `src/Clayo/Assets/xterm/LICENSE.xterm`), and
-[marked](https://github.com/markedjs/marked) (MIT, see `src/Clayo/Assets/markdown/LICENSE.marked.md`).
+[marked](https://github.com/markedjs/marked) (MIT, see `src/Clayo/Assets/markdown/LICENSE.marked.md`), and
+[TinyASR](https://github.com/dkaraush/tinyasr) (Apache 2.0, see `native/tinyasr/LICENSE.tinyasr`).
