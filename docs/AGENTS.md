@@ -169,6 +169,9 @@ turned into text on your PC: nothing you say is sent anywhere or kept.
   the one you speak.
 - **Memory.** The model is loaded when you first speak (a few seconds) and uses about
   770 MB while loaded. Ten minutes after you last used voice it leaves memory again.
+- **Checked every time.** The model is checked against the SHA-256 built into Clayo when it is
+  downloaded and again each time it is loaded. A file that was changed is deleted, not used,
+  and Settings › Voice offers the download again.
 - **Remove it.** **Settings › Voice › Remove** deletes the model from
   `%LOCALAPPDATA%\Clayo\models`.
 
