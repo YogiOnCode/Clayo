@@ -35,8 +35,6 @@ Close the window and they keep running.
 
 ## Start in one agent, carry on in the other
 
-*Coming in the next release.*
-
 Claude is near its limit, or you want a second opinion from Codex. **Branch from here ›
 Branch in Codex** (or right-click a session › **Continue in Codex**) and the session sums
 itself up, the way `/compact` does. Codex opens in the same folder, reads that note, tells
