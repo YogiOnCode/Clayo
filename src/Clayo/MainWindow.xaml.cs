@@ -331,8 +331,9 @@ public partial class MainWindow : Window
         AskRules.SyncCodex(_settings, AskRules.CodexHome);
         _codex = CodexAgent.ForThisUser(() => _settings.CodexPath);
         InitializeComponent();
-        Voice = new VoiceInput(VoiceModel.DefaultDir, a => Dispatcher.BeginInvoke(a));
-        VoiceSetup = new VoiceSetup(VoiceModel.DefaultDir, a => Dispatcher.BeginInvoke(a));
+        var speech = VoiceChoice.From(_settings);
+        Voice = new VoiceInput(speech, a => Dispatcher.BeginInvoke(a));
+        VoiceSetup = new VoiceSetup(speech.Pack, a => Dispatcher.BeginInvoke(a));
         Voice.Changed += ShowMic;
         Voice.PartialChanged += ShowMic;
         Voice.Heard += (target, text) => SendText((TerminalPane)target, text);
@@ -374,6 +375,9 @@ public partial class MainWindow : Window
             WarnReserve();
             // Switched off mid-sentence: nothing is typed.
             if (!s.Voice) Voice.Cancel();
+            var speech = VoiceChoice.From(s);
+            Voice.Use(speech);
+            VoiceSetup.Use(speech.Pack);
             ShowMic();
             SettingsApplied?.Invoke(s);
             // The island has just tried for Ctrl+Alt+S; Settings says whether it got it.

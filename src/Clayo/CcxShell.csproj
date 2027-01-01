@@ -8,7 +8,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>clayo</AssemblyName>
     <!-- The one place the version lives: the exe, the release zip's name and the git tag follow it. -->
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <RootNamespace>CcxShell</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>clayo.ico</ApplicationIcon>
@@ -31,6 +31,13 @@
     <None Update="Assets\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <!-- The Compact speech model's program, when it has been built (native/tinyasr). Without it, a
+       dev build has only the Accurate one; scripts/publish.ps1 builds it and insists on it. -->
+  <ItemGroup Condition="Exists('..\..\native\tinyasr\target\release\clayo-tinyasr.exe')">
+    <None Include="..\..\native\tinyasr\target\release\clayo-tinyasr.exe" Link="clayo-tinyasr.exe" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\native\tinyasr\LICENSE.tinyasr" Link="LICENSE.tinyasr" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- clayo-page.exe: clayo.exe again, marked as a console program, so `clayo-page file.html`

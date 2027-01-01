@@ -1,0 +1,18 @@
+# clayo-tinyasr.exe: the Compact speech model (src/Clayo/Voice/CompactEngine.cs talks to it).
+[package]
+name = "clayo-tinyasr"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+# At one commit, as a branch or tag can be moved to other code. It has no dependencies of its own.
+[dependencies]
+tinyasr = { git = "https://github.com/dkaraush/tinyasr", rev = "82df8aaa266baacd80f54f80459028dd24e55b31" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

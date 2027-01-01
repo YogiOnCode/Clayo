@@ -138,8 +138,10 @@ try
     var none = CancellationToken.None;
     string At(string name) => Path.Combine(dir, name);
 
-    Check("the real model is four files", VoiceModel.Files.Count, 4);
-    Check("  670 MB (640 as Explorer counts it)", VoiceModel.TotalBytes(VoiceModel.Files) / 1_000_000, 670L);
+    Check("the Accurate model is four files", VoiceModel.Accurate.Files.Count, 4);
+    Check("  670 MB (640 as Explorer counts it)", VoiceModel.TotalBytes(VoiceModel.Accurate.Files) / 1_000_000, 670L);
+    Check("Compact: German comes with French, 34 MB", (CompactModel.Language("de").Pack.Name, VoiceModel.TotalBytes(CompactModel.Language("de").Pack.Files) / 1_000_000), ("tinyasr-fr-de", 34L));
+    Check("  a language it doesn't know: one it does", CompactModel.Languages.Contains(CompactModel.Language("xx")), true);
     Check("an empty folder is not ready", VoiceModel.IsReady(dir, files), false);
     Check("a folder that isn't there is not ready", VoiceModel.IsReady(At("none"), files), false);
 
