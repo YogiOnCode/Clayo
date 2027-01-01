@@ -45,8 +45,8 @@ public static class VoiceModel
     public static long TotalBytes(IEnumerable<VoiceFile> files) => files.Sum(f => f.Size);
 
     /// <summary>
-    /// Every file is there at its full size. The hash was checked when it was downloaded;
-    /// reading 641 MB again at every start would cost seconds for nothing.
+    /// Every file is there at its full size. Quick, for the buttons: what is in the files is
+    /// checked by Verify, each time the model is loaded.
     /// </summary>
     public static bool IsReady(string dir, IEnumerable<VoiceFile>? files = null) =>
         (files ?? Files).All(f => Have(dir, f));
@@ -141,6 +141,48 @@ public static class VoiceModel
         if (stream.Length != file.Size) return false;
         var hash = await SHA256.HashDataAsync(stream, cancel);
         return Convert.ToHexString(hash).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Checks every file against its hash, and keeps them open until disposed so nothing can
+    /// write, replace or delete them meanwhile: what was checked is what gets loaded. About a
+    /// second for the 641 MB. A file that is not the one downloaded is deleted, so the model is
+    /// no longer ready and Settings › Voice offers the download again.
+    /// </summary>
+    public static IDisposable Verify(string dir, IEnumerable<VoiceFile>? files = null)
+    {
+        var held = new Held();
+        string? bad = null;
+        try
+        {
+            foreach (var file in files ?? Files)
+            {
+                bad = Path.Combine(dir, file.Name);
+                var stream = new FileStream(bad, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 20);
+                held.Add(stream);
+                if (stream.Length == file.Size
+                    && Convert.ToHexString(SHA256.HashData(stream)).Equals(file.Sha256, StringComparison.OrdinalIgnoreCase)) continue;
+
+                held.Dispose();
+                File.Delete(bad);
+                throw new VoiceModelException(Changed);
+            }
+            return held;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            held.Dispose();
+            throw new VoiceModelException(e is FileNotFoundException or DirectoryNotFoundException
+                ? Changed : $"{Path.GetFileName(bad)} can't be read", e);
+        }
+    }
+
+    // Said after "Voice couldn't start: ".
+    private const string Changed = "the speech model is damaged or was changed. Download it again in Settings › Voice";
+
+    private sealed class Held : List<FileStream>, IDisposable
+    {
+        public void Dispose() => ForEach(f => f.Dispose());
     }
 
     /// <summary>Deletes the model's files, half-downloaded ones included. Best effort.</summary>

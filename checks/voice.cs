@@ -235,6 +235,27 @@ try
     VoiceModel.QuietFor = quiet;
 
     await VoiceModel.DownloadAsync(dir, open, null, none, files);
+
+    // Loading: the files are checked again, and can't be swapped between the check and the load.
+    const string changed = "the speech model is damaged or was changed. Download it again in Settings › Voice";
+    using (VoiceModel.Verify(dir, files))
+    {
+        Check("verified: still readable, as the model's own loader needs", Try(() => { using var _ = File.OpenRead(At("encoder.onnx")); }), true);
+        Check("  not writable", Try(() => File.WriteAllBytes(At("encoder.onnx"), new byte[400_000])), false);
+        Check("  not replaceable", Try(() => { File.WriteAllText(At("other"), ""); File.Move(At("other"), At("encoder.onnx"), true); }), false);
+        Check("  the folder can't be swapped", Try(() => Directory.Move(dir, dir + "-old")), false);
+    }
+    File.Delete(At("other"));
+    var tampered = bytes["encoder.onnx"].ToArray();
+    tampered[200_000] ^= 1;
+    File.WriteAllBytes(At("encoder.onnx"), tampered);
+    Check("one bit changed, same size: looks ready", VoiceModel.IsReady(dir, files), true);
+    Check("  loading refuses it", await Throws(() => Task.Run(() => VoiceModel.Verify(dir, files).Dispose())), changed);
+    Check("  it is deleted, so the download is offered", VoiceModel.IsReady(dir, files), false);
+    Check("  a file that is gone says the same", await Throws(() => Task.Run(() => VoiceModel.Verify(dir, files).Dispose())), changed);
+    await VoiceModel.DownloadAsync(dir, open, null, none, files);
+    Check("  downloaded again: verified", Try(() => VoiceModel.Verify(dir, files).Dispose()), true);
+
     File.WriteAllText(At("notes.txt"), "");
     File.WriteAllBytes(At("tokens.txt.part"), [1]);
     VoiceModel.Remove(dir, files);

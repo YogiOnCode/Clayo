@@ -66,6 +66,7 @@ public sealed class VoiceTranscriber : IDisposable
         config.ModelConfig.Debug = 0;
         config.DecodingMethod = "greedy_search";
 
+        using var verified = VoiceModel.Verify(_dir);
         var recognizer = new OfflineRecognizer(config);
         // The first decode sets up buffers inside onnxruntime; done here it is not felt later.
         Decode(recognizer, new float[VoiceRecorder.Rate]);
